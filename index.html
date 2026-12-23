@@ -37,7 +37,7 @@
       background: #FAF7F2;
       color: #1F1D1B;
       font-family: Inter, system-ui, sans-serif;
-      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
       -webkit-tap-highlight-color: transparent;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -57,7 +57,7 @@
       <div class="flex items-center gap-2 shrink-0">
         <button onclick="openCreateModal()" class="h-10 px-3 rounded-full bg-white border border-rule text-xs font-semibold inline-flex items-center gap-1 active:scale-95">
           <i data-lucide="plus" class="w-4 h-4 text-terracotta"></i>
-          <span>Add Recipe</span>
+          <span>Add</span>
         </button>
         <button id="memberBadge" onclick="openMemberSheet()" class="h-10 px-3.5 rounded-full bg-terracotta text-cream text-xs font-semibold active:scale-95">
           Trial
@@ -71,20 +71,20 @@
     <!-- Quick Hero Strip -->
     <section class="bg-parchment border border-rule rounded-3xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Google Search + Custom Recipes</span>
-        <span class="text-[11px] text-muted">Timed Cook Mode + Video</span>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Multi-Timer &bull; Aisle Grocery &bull; Backup</span>
+        <span id="wakeLockBadge" class="text-[11px] text-muted">Screen lock ready</span>
       </div>
       <h1 class="font-serif text-2xl sm:text-3xl font-semibold leading-tight">
-        Simple dishes, <span class="italic text-terracotta">thumb-friendly</span> steps.
+        Simple dishes, <span class="italic text-terracotta">kitchen-proof</span> timers.
       </h1>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button onclick="openCookMode('chilaquiles-verdes-plato')" class="h-12 px-3 rounded-2xl bg-charcoal text-cream text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98]">
           <i data-lucide="timer" class="w-4 h-4 text-amber-300"></i>
           <span>Cook Chilaquiles</span>
         </button>
-        <button onclick="openCreateModal()" class="h-12 px-3 rounded-2xl bg-white border border-rule text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98]">
-          <i data-lucide="plus-circle" class="w-4 h-4 text-terracotta"></i>
-          <span>Quick Add Recipe</span>
+        <button onclick="openBackupSheet()" class="h-12 px-3 rounded-2xl bg-white border border-rule text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98]">
+          <i data-lucide="share-2" class="w-4 h-4 text-terracotta"></i>
+          <span>Export / Share</span>
         </button>
       </div>
     </section>
@@ -96,7 +96,6 @@
         <span id="dishCount" class="text-xs text-muted"></span>
       </div>
 
-      <!-- Search Bar + Direct Google Recipe Search -->
       <form onsubmit="submitSearch(event)" class="space-y-2">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -123,23 +122,15 @@
             <i data-lucide="external-link" class="w-3.5 h-3.5 text-terracotta"></i>
             <span id="googleSearchLabel">Search Google for recipes</span>
           </a>
-          <button
-            type="button"
-            onclick="openCreateModalFromQuery()"
-            class="h-10 px-3.5 rounded-xl bg-parchment border border-rule text-xs font-semibold text-charcoal shrink-0"
-          >
-            + Save as Dish
+          <button type="button" onclick="openCreateModalFromQuery()" class="h-10 px-3.5 rounded-xl bg-parchment border border-rule text-xs font-semibold text-charcoal shrink-0">
+            + Save Dish
           </button>
         </div>
       </form>
 
-      <!-- Horizontal Filter Pills -->
       <div id="filterRow" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-      <!-- Single-Column Mobile Cards -->
       <div id="dishList" class="space-y-3.5"></div>
 
-      <!-- Empty State with Google Shortcut -->
       <div id="emptyState" class="hidden bg-white border border-rule rounded-3xl p-5 text-center space-y-3">
         <p class="font-serif text-lg font-semibold">No local match for "<span id="emptyQueryText"></span>"</p>
         <div class="grid grid-cols-2 gap-2">
@@ -165,10 +156,10 @@
 
       <div id="personalBar" class="hidden bg-white border border-rule rounded-2xl p-3 flex flex-wrap items-center gap-2 text-xs">
         <select id="servingsSel" onchange="saveServings()" class="h-9 px-2.5 rounded-xl bg-cream border border-rule font-medium">
-          <option value="1">1 serving</option>
-          <option value="2" selected>2 servings</option>
-          <option value="4">4 servings</option>
-          <option value="6">6 servings</option>
+          <option value="1">1 serving (0.5x)</option>
+          <option value="2" selected>2 servings (1x)</option>
+          <option value="4">4 servings (2x)</option>
+          <option value="6">6 servings (3x)</option>
         </select>
         <button onclick="autoBuildPersonal()" class="h-9 px-3.5 rounded-xl bg-terracotta text-cream font-semibold">Auto-Fill</button>
         <button onclick="copyChefPlan()" class="h-9 px-3 rounded-xl border border-rule font-semibold">Copy Chef</button>
@@ -177,7 +168,7 @@
       <div id="weekList" class="space-y-2"></div>
     </section>
 
-    <!-- Grocery List Section -->
+    <!-- Aisle-Grouped, Scaled Grocery List -->
     <section id="sec-groceries" class="space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -193,15 +184,21 @@
           </button>
         </div>
       </div>
-      <div id="groceryList" class="bg-white border border-rule rounded-2xl divide-y divide-rule"></div>
+
+      <label class="flex items-center gap-2.5 bg-white border border-rule rounded-2xl px-4 py-2.5 text-xs font-medium cursor-pointer">
+        <input id="hidePantryToggle" type="checkbox" onchange="renderGroceries()" class="w-4 h-4 accent-terracotta" />
+        <span>Hide pantry staples (salt, oil, pepper, garlic powder)</span>
+      </label>
+
+      <div id="groceryList" class="space-y-3"></div>
     </section>
   </main>
 
-  <!-- Floating Mini Timer Pill -->
+  <!-- Floating Multi-Timer Tray Pill -->
   <button id="miniTimerBtn" onclick="reopenCookMode()" class="hidden fixed bottom-20 right-4 z-40 h-12 px-4 rounded-full bg-charcoal text-cream shadow-xl border border-white/15 inline-flex items-center gap-2 text-xs font-semibold">
     <span class="w-2.5 h-2.5 rounded-full bg-terracotta animate-pulse"></span>
     <span id="miniTimerText" class="font-mono text-sm">00:00</span>
-    <span>Cook Mode</span>
+    <span id="miniTimerCount" class="text-amber-300"></span>
   </button>
 
   <!-- Sticky Bottom Thumb Bar -->
@@ -219,9 +216,9 @@
         <i data-lucide="list-checks" class="w-5 h-5"></i>
         <span>Groceries</span>
       </a>
-      <button onclick="openCreateModal()" class="flex flex-col items-center justify-center gap-0.5 text-muted">
-        <i data-lucide="plus-circle" class="w-5 h-5"></i>
-        <span>Add</span>
+      <button onclick="openBackupSheet()" class="flex flex-col items-center justify-center gap-0.5 text-muted">
+        <i data-lucide="download" class="w-5 h-5"></i>
+        <span>Backup</span>
       </button>
     </div>
   </nav>
@@ -262,7 +259,7 @@
     </div>
   </div>
 
-  <!-- Step-by-Step Cook Mode Modal -->
+  <!-- Multi-Timer Step-by-Step Cook Mode Modal -->
   <div id="cookModal" class="hidden fixed inset-0 z-50 bg-charcoal/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-cream border-t sm:border border-rule rounded-t-3xl sm:rounded-3xl w-full max-w-xl sheet overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between gap-2">
@@ -291,17 +288,25 @@
         </div>
       </div>
 
-      <div class="bg-white border border-rule rounded-2xl p-4 space-y-4">
+      <div class="bg-white border border-rule rounded-2xl p-4 space-y-3">
         <p id="cookStepText" class="font-serif text-xl leading-snug"></p>
-        <div class="bg-parchment border border-rule rounded-2xl p-3.5 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-[10px] uppercase tracking-wider font-semibold text-muted">Timer</p>
-            <p id="cookTimerText" class="font-mono text-3xl font-bold">00:00</p>
-          </div>
-          <div class="flex gap-2">
-            <button id="timerBtn" onclick="toggleTimer()" class="h-11 px-5 rounded-full bg-terracotta text-cream text-sm font-semibold">Start</button>
-            <button onclick="resetTimer()" class="h-11 px-4 rounded-full bg-white border border-rule text-sm font-semibold">Reset</button>
-          </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="addRunningTimer('Step Timer', (byId(state.cookId)?.steps[state.stepIdx]?.minutes || 3) * 60)" class="h-9 px-3 rounded-full bg-terracotta text-cream text-xs font-semibold">+ Start Step Timer</button>
+          <button onclick="addRunningTimer('1m Check', 60)" class="h-9 px-3 rounded-full bg-parchment border border-rule text-xs font-semibold">+1m</button>
+          <button onclick="addRunningTimer('3m Sear', 180)" class="h-9 px-3 rounded-full bg-parchment border border-rule text-xs font-semibold">+3m</button>
+          <button onclick="addRunningTimer('5m Simmer', 300)" class="h-9 px-3 rounded-full bg-parchment border border-rule text-xs font-semibold">+5m</button>
+          <button onclick="addRunningTimer('10m Bake', 600)" class="h-9 px-3 rounded-full bg-parchment border border-rule text-xs font-semibold">+10m</button>
+        </div>
+      </div>
+
+      <!-- Simultaneous Timers Tray -->
+      <div class="bg-parchment border border-rule rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">Active Timers</p>
+          <button onclick="clearFinishedTimers()" class="text-[11px] text-terracotta font-semibold">Clear Done</button>
+        </div>
+        <div id="timersTray" class="space-y-2 text-xs">
+          <p class="text-muted">No timers running yet. Tap a preset above.</p>
         </div>
       </div>
 
@@ -321,9 +326,12 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="swapOptions" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      <button onclick="setDayLeftovers()" class="w-full h-11 rounded-xl bg-parchment border border-rule text-xs font-semibold text-sage">
+        Mark as Leftovers (0 new groceries)
+      </button>
+      <div id="swapOptions" class="space-y-2 max-h-56 overflow-y-auto"></div>
       <div class="pt-2 border-t border-rule flex gap-2">
-        <input id="customDayText" type="text" placeholder="Custom meal or leftovers..." class="flex-1 h-11 px-3.5 rounded-xl bg-white border border-rule text-sm" />
+        <input id="customDayText" type="text" placeholder="Custom meal..." class="flex-1 h-11 px-3.5 rounded-xl bg-white border border-rule text-sm" />
         <button onclick="saveCustomDay()" class="h-11 px-4 rounded-xl bg-terracotta text-cream text-sm font-semibold">Save</button>
       </div>
     </div>
@@ -339,7 +347,6 @@
         </button>
       </div>
 
-      <!-- Quick Starter Templates -->
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
         <button type="button" onclick="applyStarter('eggs')" class="h-8 px-3 rounded-full bg-parchment border border-rule text-[11px] font-semibold shrink-0">Eggs &amp; Toast</button>
         <button type="button" onclick="applyStarter('tacos')" class="h-8 px-3 rounded-full bg-parchment border border-rule text-[11px] font-semibold shrink-0">Quick Tacos</button>
@@ -359,7 +366,7 @@
           </select>
           <input id="rMins" type="number" min="1" value="15" class="h-11 px-3 rounded-xl bg-white border border-rule text-sm" />
         </div>
-        <textarea id="rIngs" required rows="3" placeholder="Ingredients (comma or new line separated, e.g. 2 tortillas, 1 cup cheese)" class="w-full p-3 rounded-xl bg-white border border-rule text-sm"></textarea>
+        <textarea id="rIngs" required rows="3" placeholder="Ingredients (e.g. 2 eggs, 1 cup salsa verde, 4 tortillas)" class="w-full p-3 rounded-xl bg-white border border-rule text-sm"></textarea>
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-muted">Steps &amp; Timers (min)</span>
           <button type="button" onclick="addStepInput()" class="text-xs font-semibold text-terracotta">+ Add Step</button>
@@ -367,10 +374,29 @@
         <div id="rSteps" class="space-y-2"></div>
         <label class="flex items-center gap-2 text-xs font-medium text-charcoal pt-1">
           <input id="rAddToPlan" type="checkbox" checked class="w-4 h-4 accent-terracotta" />
-          <span>Also add to Monday in My Personal 7-Day Plan</span>
+          <span>Add to Monday in My Personal 7-Day Plan</span>
         </label>
         <button type="submit" class="w-full h-12 rounded-2xl bg-charcoal text-cream text-sm font-semibold">Save Recipe</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Backup / Share JSON Sheet -->
+  <div id="backupSheet" class="hidden fixed inset-0 z-50 bg-charcoal/60 flex items-end justify-center">
+    <div class="bg-cream border-t border-rule rounded-t-3xl w-full max-w-xl sheet overflow-y-auto p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-semibold">Backup &amp; Share Recipes</h3>
+        <button onclick="closeSheet('backupSheet')" class="w-10 h-10 rounded-full bg-white border border-rule flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-muted">Export your custom recipes as JSON to back them up or paste JSON below to import.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="exportCustomJson()" class="h-11 rounded-xl bg-charcoal text-cream text-xs font-semibold">Copy JSON Backup</button>
+        <button onclick="importCustomJson()" class="h-11 rounded-xl bg-terracotta text-cream text-xs font-semibold">Import JSON</button>
+      </div>
+      <textarea id="backupJsonArea" rows="6" class="w-full p-3 rounded-xl bg-white border border-rule text-xs font-mono" placeholder="JSON appears here..."></textarea>
+      <p id="backupStatus" class="text-xs text-sage font-medium"></p>
     </div>
   </div>
 
@@ -383,7 +409,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-sm text-muted">Unlock member-exclusive trending &amp; global dishes.</p>
+      <p class="text-sm text-muted">Preview unlock for member-exclusive dishes.</p>
       <form onsubmit="activateTrial(event)" class="space-y-2.5">
         <input type="email" required placeholder="you@example.com" class="w-full h-12 px-4 rounded-2xl bg-white border border-rule text-sm" />
         <button class="w-full h-12 rounded-2xl bg-terracotta text-cream text-sm font-semibold">Unlock Member Dishes</button>
@@ -393,16 +419,42 @@
 
   <script>
     const KEYS = {
-      custom: 'ht_m_custom_v1',
-      chef: 'ht_m_chef_v2',
-      personal: 'ht_m_personal_v2',
+      custom: 'ht_m_custom_v2',
+      chef: 'ht_m_chef_v3',
+      personal: 'ht_m_personal_v3',
       servings: 'ht_m_servings_v1',
-      checked: 'ht_m_checked_v1',
+      checked: 'ht_m_checked_v2',
       member: 'ht_m_member_v1',
     };
     const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const PANTRY_WORDS = ['salt', 'pepper', 'oil', 'olive oil', 'garlic powder', 'water'];
 
     const DISHES = [
+      {
+        id: 'chilaquiles-verdes-plato',
+        title: 'Chilaquiles Verdes con Arroz, Frijoles y Huevo',
+        cuisine: 'Mexican',
+        category: 'mexican',
+        time: 30,
+        exclusive: false,
+        videoQuery: 'how to make chilaquiles verdes con huevo arroz y frijoles',
+        image: 'https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcROnvsUsMXV1KT1GZ5KNxx4Dy7V1hseHzg3yiuBta27JvvjMr-d66_j2ggISV9K8nGiF-C_7gn9AkQSSi8',
+        ingredients: [
+          { qty: 8, unit: '', name: 'corn tortillas', aisle: 'Pantry & Tortillas' },
+          { qty: 1.5, unit: 'cups', name: 'salsa verde', aisle: 'Pantry & Tortillas' },
+          { qty: 2, unit: '', name: 'large eggs', aisle: 'Meat & Eggs' },
+          { qty: 1, unit: 'cup', name: 'cooked Mexican rice', aisle: 'Pantry & Tortillas' },
+          { qty: 1, unit: 'cup', name: 'refried beans', aisle: 'Pantry & Tortillas' },
+          { qty: 0.33, unit: 'cup', name: 'queso fresco', aisle: 'Dairy' },
+          { qty: 2, unit: 'tbsp', name: 'Mexican crema', aisle: 'Dairy' },
+          { qty: 0.25, unit: '', name: 'white onion', aisle: 'Produce' },
+        ],
+        steps: [
+          { text: 'Warm salsa verde, rice, and refried beans.', minutes: 5 },
+          { text: 'Crisp tortillas, then fold gently into salsa verde.', minutes: 4 },
+          { text: 'Fry eggs sunny-side up; plate with rice, beans, and toppings.', minutes: 4 },
+        ],
+      },
       {
         id: 'classic-hot-dogs',
         title: 'Skillet Hot Dogs',
@@ -412,10 +464,14 @@
         exclusive: false,
         videoQuery: 'easy skillet hot dogs recipe',
         image: 'https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['4 hot dogs', '4 hot dog buns', '1 tbsp butter', 'Mustard, ketchup & relish'],
+        ingredients: [
+          { qty: 4, unit: '', name: 'hot dogs', aisle: 'Meat & Eggs' },
+          { qty: 4, unit: '', name: 'hot dog buns', aisle: 'Pantry & Tortillas' },
+          { qty: 1, unit: 'tbsp', name: 'butter', aisle: 'Dairy' },
+        ],
         steps: [
-          { text: 'Sear hot dogs in a skillet over medium heat, turning until blistered.', minutes: 7 },
-          { text: 'Toast buns lightly with butter and load with your favorite toppings.', minutes: 2 },
+          { text: 'Sear hot dogs in a skillet until blistered.', minutes: 7 },
+          { text: 'Toast buns with butter and serve.', minutes: 2 },
         ],
       },
       {
@@ -427,26 +483,15 @@
         exclusive: false,
         videoQuery: 'easy carne asada steak tacos recipe',
         image: 'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['1 lb steak (skirt or flank), diced', '8 corn tortillas', '1/2 white onion, diced', 'Cilantro, lime & salt'],
-        steps: [
-          { text: 'Season steak with salt and sear in a hot skillet until browned.', minutes: 8 },
-          { text: 'Warm tortillas on the comal; fill with steak, onion, cilantro, and lime.', minutes: 3 },
+        ingredients: [
+          { qty: 1, unit: 'lb', name: 'steak', aisle: 'Meat & Eggs' },
+          { qty: 8, unit: '', name: 'corn tortillas', aisle: 'Pantry & Tortillas' },
+          { qty: 0.5, unit: '', name: 'white onion', aisle: 'Produce' },
+          { qty: 1, unit: 'bunch', name: 'cilantro', aisle: 'Produce' },
         ],
-      },
-      {
-        id: 'chilaquiles-verdes-plato',
-        title: 'Chilaquiles Verdes con Arroz, Frijoles y Huevo',
-        cuisine: 'Mexican',
-        category: 'mexican',
-        time: 30,
-        exclusive: false,
-        videoQuery: 'how to make chilaquiles verdes con huevo arroz y frijoles',
-        image: 'https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcROnvsUsMXV1KT1GZ5KNxx4Dy7V1hseHzg3yiuBta27JvvjMr-d66_j2ggISV9K8nGiF-C_7gn9AkQSSi8',
-        ingredients: ['8 corn tortillas', '1.5 cups salsa verde', '2 eggs', '1 cup Mexican rice', '1 cup refried beans', 'Queso fresco & crema'],
         steps: [
-          { text: 'Warm salsa verde, rice, and refried beans.', minutes: 5 },
-          { text: 'Crisp tortillas, then fold gently into salsa verde.', minutes: 4 },
-          { text: 'Fry eggs sunny-side up; plate with rice, beans, and toppings.', minutes: 4 },
+          { text: 'Sear diced steak in a hot skillet.', minutes: 8 },
+          { text: 'Warm tortillas and fill with steak, onion, and cilantro.', minutes: 3 },
         ],
       },
       {
@@ -458,10 +503,14 @@
         exclusive: false,
         videoQuery: 'easy crispy quesadillas recipe',
         image: 'https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['4 flour tortillas', '2 cups shredded cheese', '1 cup cooked shredded chicken (optional)', 'Salsa & sour cream'],
+        ingredients: [
+          { qty: 4, unit: '', name: 'flour tortillas', aisle: 'Pantry & Tortillas' },
+          { qty: 2, unit: 'cups', name: 'shredded cheese', aisle: 'Dairy' },
+          { qty: 1, unit: 'cup', name: 'shredded chicken', aisle: 'Meat & Eggs' },
+        ],
         steps: [
-          { text: 'Fill tortillas with cheese and chicken; fold in half.', minutes: 2 },
-          { text: 'Toast in a skillet over medium heat until golden and melted, flipping once.', minutes: 6 },
+          { text: 'Fill tortillas with cheese and chicken.', minutes: 2 },
+          { text: 'Toast in a skillet until golden and melted.', minutes: 6 },
         ],
       },
       {
@@ -473,10 +522,15 @@
         exclusive: false,
         videoQuery: 'easy pozole rojo recipe',
         image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['1 can (29 oz) hominy, drained', '4 cups chicken or pork broth', '1.5 cups shredded chicken or pork', '1/2 cup red enchilada or chile sauce', 'Cabbage, radishes & lime'],
+        ingredients: [
+          { qty: 1, unit: 'can', name: 'hominy', aisle: 'Pantry & Tortillas' },
+          { qty: 4, unit: 'cups', name: 'chicken broth', aisle: 'Pantry & Tortillas' },
+          { qty: 1.5, unit: 'cups', name: 'shredded chicken', aisle: 'Meat & Eggs' },
+          { qty: 0.5, unit: 'head', name: 'cabbage', aisle: 'Produce' },
+        ],
         steps: [
-          { text: 'Simmer broth, hominy, shredded meat, and red chile sauce together.', minutes: 25 },
-          { text: 'Ladle into bowls and top with shredded cabbage, radishes, and lime.', minutes: 3 },
+          { text: 'Simmer broth, hominy, and chicken.', minutes: 25 },
+          { text: 'Serve with shredded cabbage and lime.', minutes: 3 },
         ],
       },
       {
@@ -488,10 +542,14 @@
         exclusive: false,
         videoQuery: 'easy chicken mole recipe',
         image: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['1 jar (8–12 oz) mole paste or sauce', '1.5 cups chicken broth', '2 cups shredded cooked chicken', '1.5 cups cooked rice', 'Sesame seeds'],
+        ingredients: [
+          { qty: 1, unit: 'jar', name: 'mole sauce', aisle: 'Pantry & Tortillas' },
+          { qty: 1.5, unit: 'cups', name: 'chicken broth', aisle: 'Pantry & Tortillas' },
+          { qty: 2, unit: 'cups', name: 'shredded chicken', aisle: 'Meat & Eggs' },
+        ],
         steps: [
-          { text: 'Whisk mole sauce with broth in a skillet and simmer until smooth.', minutes: 8 },
-          { text: 'Fold in shredded chicken to warm through; serve over rice with sesame seeds.', minutes: 6 },
+          { text: 'Simmer mole sauce with broth until smooth.', minutes: 8 },
+          { text: 'Fold in chicken and serve.', minutes: 6 },
         ],
       },
       {
@@ -503,25 +561,15 @@
         exclusive: false,
         videoQuery: 'dirty spaghetti garlic chili crisp recipe',
         image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['12 oz spaghetti', '4 tbsp butter', '5 cloves garlic', '1/2 cup parmesan', '1 tsp chili crisp'],
-        steps: [
-          { text: 'Boil spaghetti until al dente; save pasta water.', minutes: 9 },
-          { text: 'Melt butter with garlic & chili crisp, then toss with pasta.', minutes: 4 },
+        ingredients: [
+          { qty: 12, unit: 'oz', name: 'spaghetti', aisle: 'Pantry & Tortillas' },
+          { qty: 4, unit: 'tbsp', name: 'butter', aisle: 'Dairy' },
+          { qty: 5, unit: 'cloves', name: 'garlic', aisle: 'Produce' },
+          { qty: 0.5, unit: 'cup', name: 'parmesan', aisle: 'Dairy' },
         ],
-      },
-      {
-        id: 'honey-garlic-chicken',
-        title: 'Sheet-Pan Honey Garlic Chicken',
-        cuisine: 'Quick & Easy',
-        category: 'quick',
-        time: 28,
-        exclusive: false,
-        videoQuery: 'sheet pan honey garlic chicken broccoli recipe',
-        image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['1.5 lb chicken thighs', '3 tbsp honey', '3 cloves garlic', '2 tbsp soy sauce', '1 lb broccoli'],
         steps: [
-          { text: 'Coat chicken and broccoli in honey, garlic, and soy sauce.', minutes: 4 },
-          { text: 'Roast at 425°F until browned and cooked through.', minutes: 22 },
+          { text: 'Boil spaghetti until al dente.', minutes: 9 },
+          { text: 'Toss with garlic butter and parmesan.', minutes: 4 },
         ],
       },
     ];
@@ -544,9 +592,9 @@
       videoId: null,
       cookId: null,
       stepIdx: 0,
-      sec: 0,
-      running: false,
-      interval: null,
+      timers: [],
+      timerInterval: null,
+      wakeLock: null,
       custom: load(KEYS.custom, []),
       chef: load(KEYS.chef, DEFAULT_PLAN),
       personal: load(KEYS.personal, DEFAULT_PLAN.map(d => ({ ...d }))),
@@ -559,16 +607,13 @@
     function allDishes() { return [...state.custom, ...DISHES]; }
     function byId(id) { return allDishes().find(d => d.id === id) || null; }
 
-    const CATS = [
-      ['all', 'All'], ['quick', 'Quick'], ['mexican', 'Mexican'], ['trending', 'Trending'], ['mine', 'Mine'],
-    ];
+    const CATS = [['all', 'All'], ['quick', 'Quick'], ['mexican', 'Mexican'], ['trending', 'Trending'], ['mine', 'Mine']];
 
     function renderFilters() {
       document.getElementById('filterRow').innerHTML = CATS.map(([id, label]) => `
         <button onclick="setCat('${id}')" class="h-10 px-4 rounded-full text-xs font-semibold shrink-0 border ${state.cat === id ? 'bg-charcoal text-cream border-charcoal' : 'bg-white text-muted border-rule'}">${label}</button>
       `).join('');
     }
-
     function setCat(c) { state.cat = c; renderFilters(); renderDishes(); }
 
     function updateGoogleSearchLink() {
@@ -576,33 +621,24 @@
       const url = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
       document.getElementById('googleSearchLink').href = url;
       document.getElementById('emptyGoogleLink').href = url;
-      document.getElementById('googleSearchLabel').textContent = state.q
-        ? `Search Google: "${state.q}"`
-        : 'Search Google for recipes';
+      document.getElementById('googleSearchLabel').textContent = state.q ? `Search Google: "${state.q}"` : 'Search Google for recipes';
     }
-
-    function onSearch(v) {
-      state.q = v.trim().toLowerCase();
-      document.getElementById('clearSearchBtn').classList.toggle('hidden', !v);
-      updateGoogleSearchLink();
-      renderDishes();
-    }
-
-    function submitSearch(e) {
-      e.preventDefault();
-      const q = document.getElementById('searchInput').value.trim();
-      const url = `https://www.google.com/search?q=${encodeURIComponent((q || 'easy') + ' recipe')}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
+    function onSearch(v) { state.q = v.trim().toLowerCase(); document.getElementById('clearSearchBtn').classList.toggle('hidden', !v); updateGoogleSearchLink(); renderDishes(); }
+    function submitSearch(e) { e.preventDefault(); window.open(document.getElementById('googleSearchLink').href, '_blank', 'noopener,noreferrer'); }
     function clearSearch() { document.getElementById('searchInput').value = ''; onSearch(''); }
+
+    function formatIngLabel(ing, scale = 1) {
+      if (typeof ing === 'string') return ing;
+      const qty = ing.qty ? Number((ing.qty * scale).toFixed(2)) : '';
+      return `${qty ? qty + ' ' : ''}${ing.unit ? ing.unit + ' ' : ''}${ing.name}`.trim();
+    }
 
     function renderDishes() {
       const list = allDishes().filter(d => {
         const okCat = state.cat === 'all' || (state.cat === 'mine' && d.isCustom) || d.category === state.cat;
         if (!okCat) return false;
         if (!state.q) return true;
-        return `${d.title} ${d.cuisine} ${d.ingredients.join(' ')}`.toLowerCase().includes(state.q);
+        return `${d.title} ${d.cuisine} ${d.ingredients.map(i => formatIngLabel(i)).join(' ')}`.toLowerCase().includes(state.q);
       });
       document.getElementById('dishCount').textContent = `${list.length} dishes`;
       const empty = document.getElementById('emptyState');
@@ -650,10 +686,10 @@
       document.getElementById('sheetCuisine').textContent = `${d.cuisine} • ${d.time} min`;
       document.getElementById('sheetBody').innerHTML = `
         <h3 class="font-serif text-2xl font-semibold">${d.title}</h3>
-        <button onclick="closeSheet('recipeSheet'); openCookMode('${d.id}')" class="w-full h-12 rounded-2xl bg-terracotta text-cream text-sm font-semibold">Start Timed Cook Mode</button>
+        <button onclick="closeSheet('recipeSheet'); openCookMode('${d.id}')" class="w-full h-12 rounded-2xl bg-terracotta text-cream text-sm font-semibold">Start Multi-Timer Cook Mode</button>
         <div>
           <p class="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Ingredients</p>
-          <ul class="space-y-1.5 text-sm">${d.ingredients.map(i => `<li>• ${i}</li>`).join('')}</ul>
+          <ul class="space-y-1.5 text-sm">${d.ingredients.map(i => `<li>• ${formatIngLabel(i)}</li>`).join('')}</ul>
         </div>
         <div>
           <p class="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Steps</p>
@@ -674,13 +710,24 @@
       document.getElementById('videoYtLink').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
       document.getElementById('videoSheet').classList.remove('hidden');
     }
+    function closeVideoSheet() { document.getElementById('videoFrame').src = ''; closeSheet('videoSheet'); }
 
-    function closeVideoSheet() {
-      document.getElementById('videoFrame').src = '';
-      closeSheet('videoSheet');
+    // Screen Wake Lock + Multi-Timer Cook Mode
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          document.getElementById('wakeLockBadge').textContent = 'Screen kept awake';
+        }
+      } catch {}
+    }
+    async function releaseWakeLock() {
+      try {
+        if (state.wakeLock) { await state.wakeLock.release(); state.wakeLock = null; }
+        document.getElementById('wakeLockBadge').textContent = 'Screen lock ready';
+      } catch {}
     }
 
-    // Cook Mode
     function openCookMode(id) {
       const d = byId(id);
       if (!d) return;
@@ -688,34 +735,30 @@
       state.cookId = id;
       state.stepIdx = 0;
       document.getElementById('cookTitle').textContent = d.title;
-      document.getElementById('cookIngBox').innerHTML = d.ingredients.map(i => `<label class="flex items-center gap-2"><input type="checkbox" class="accent-terracotta" /><span>${i}</span></label>`).join('');
+      document.getElementById('cookIngBox').innerHTML = d.ingredients.map(i => `<label class="flex items-center gap-2"><input type="checkbox" class="accent-terracotta" /><span>${formatIngLabel(i)}</span></label>`).join('');
       document.getElementById('cookIngBox').classList.add('hidden');
       document.getElementById('miniTimerBtn').classList.add('hidden');
       document.getElementById('cookModal').classList.remove('hidden');
-      loadTimer();
+      requestWakeLock();
       renderCook();
+      renderTimersTray();
     }
 
     function reopenCookMode() {
       if (!state.cookId) return;
       document.getElementById('cookModal').classList.remove('hidden');
       document.getElementById('miniTimerBtn').classList.add('hidden');
+      requestWakeLock();
+      renderTimersTray();
     }
 
     function closeCookMode() {
       document.getElementById('cookModal').classList.add('hidden');
-      if (state.running || state.sec > 0) document.getElementById('miniTimerBtn').classList.remove('hidden');
+      releaseWakeLock();
+      syncMiniTimer();
     }
 
     function toggleCookIng() { document.getElementById('cookIngBox').classList.toggle('hidden'); }
-
-    function loadTimer() {
-      clearInterval(state.interval);
-      state.running = false;
-      const d = byId(state.cookId);
-      state.sec = (d?.steps[state.stepIdx]?.minutes || 0) * 60;
-      paintTimer();
-    }
 
     function renderCook() {
       const d = byId(state.cookId);
@@ -732,77 +775,128 @@
     function stepCook(delta) {
       const d = byId(state.cookId);
       const next = state.stepIdx + delta;
-      if (next >= d.steps.length) { clearInterval(state.interval); state.running = false; state.sec = 0; closeCookMode(); return; }
+      if (next >= d.steps.length) { closeCookMode(); return; }
       if (next < 0) return;
       state.stepIdx = next;
-      loadTimer();
       renderCook();
     }
 
-    function toggleTimer() {
-      if (state.running) { clearInterval(state.interval); state.running = false; paintTimer(); return; }
-      if (state.sec <= 0) state.sec = 60;
-      state.running = true;
-      paintTimer();
-      state.interval = setInterval(() => {
-        if (state.sec > 0) { state.sec--; paintTimer(); }
-        else { clearInterval(state.interval); state.running = false; paintTimer(); }
+    function addRunningTimer(label, seconds) {
+      const sec = Math.max(10, Number(seconds) || 60);
+      state.timers.push({ id: Date.now() + Math.random(), label, remaining: sec, running: true, done: false });
+      ensureTimerTick();
+      renderTimersTray();
+      syncMiniTimer();
+    }
+
+    function toggleTimerById(id) {
+      const t = state.timers.find(x => x.id === id);
+      if (!t || t.done) return;
+      t.running = !t.running;
+      renderTimersTray();
+    }
+
+    function removeTimerById(id) {
+      state.timers = state.timers.filter(x => x.id !== id);
+      renderTimersTray();
+      syncMiniTimer();
+    }
+
+    function clearFinishedTimers() {
+      state.timers = state.timers.filter(x => !x.done);
+      renderTimersTray();
+      syncMiniTimer();
+    }
+
+    function ensureTimerTick() {
+      if (state.timerInterval) return;
+      state.timerInterval = setInterval(() => {
+        let changed = false;
+        state.timers.forEach(t => {
+          if (t.running && !t.done) {
+            changed = true;
+            if (t.remaining > 1) t.remaining -= 1;
+            else { t.remaining = 0; t.running = false; t.done = true; playChime(); }
+          }
+        });
+        if (changed) {
+          if (!document.getElementById('cookModal').classList.contains('hidden')) renderTimersTray();
+          syncMiniTimer();
+        }
       }, 1000);
     }
 
-    function resetTimer() { loadTimer(); }
-    function paintTimer() {
-      const txt = `${String(Math.floor(state.sec / 60)).padStart(2, '0')}:${String(state.sec % 60).padStart(2, '0')}`;
-      document.getElementById('cookTimerText').textContent = txt;
-      document.getElementById('miniTimerText').textContent = txt;
-      document.getElementById('timerBtn').textContent = state.running ? 'Pause' : 'Start';
+    function fmtSec(s) {
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
-    // 7-Day Plan & Groceries
+    function renderTimersTray() {
+      const tray = document.getElementById('timersTray');
+      if (!state.timers.length) {
+        tray.innerHTML = '<p class="text-muted">No timers running yet. Tap a preset above.</p>';
+        return;
+      }
+      tray.innerHTML = state.timers.map(t => `
+        <div class="bg-white border ${t.done ? 'border-terracotta' : 'border-rule'} rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold truncate">${t.label} ${t.done ? '• Done!' : ''}</p>
+            <p class="font-mono text-base font-bold ${t.done ? 'text-terracotta' : ''}">${fmtSec(t.remaining)}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            ${!t.done ? `<button onclick="toggleTimerById(${t.id})" class="h-8 px-3 rounded-full bg-charcoal text-cream font-semibold">${t.running ? 'Pause' : 'Start'}</button>` : ''}
+            <button onclick="removeTimerById(${t.id})" class="h-8 px-2.5 rounded-full border border-rule font-semibold">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function syncMiniTimer() {
+      const btn = document.getElementById('miniTimerBtn');
+      const modalOpen = !document.getElementById('cookModal').classList.contains('hidden');
+      const active = state.timers.filter(t => t.running || t.done);
+      if (modalOpen || !active.length) { btn.classList.add('hidden'); return; }
+      const soonest = [...active].sort((a, b) => a.remaining - b.remaining)[0];
+      document.getElementById('miniTimerText').textContent = fmtSec(soonest.remaining);
+      document.getElementById('miniTimerCount').textContent = active.length > 1 ? `+${active.length - 1}` : '';
+      btn.classList.remove('hidden');
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = 660;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.8);
+      } catch {}
+    }
+
+    // 7-Day Plan & Scaled Aisle Groceries
     function curPlan() { return state.planMode === 'chef' ? state.chef : state.personal; }
     function setPlanMode(m) {
       state.planMode = m;
       document.getElementById('btnChefPlan').className = `h-8 px-3 rounded-full text-xs font-semibold ${m === 'chef' ? 'bg-charcoal text-cream' : 'text-muted'}`;
       document.getElementById('btnMinePlan').className = `h-8 px-3 rounded-full text-xs font-semibold ${m === 'personal' ? 'bg-charcoal text-cream' : 'text-muted'}`;
       document.getElementById('personalBar').classList.toggle('hidden', m !== 'personal');
-      renderWeek();
-      renderGroceries();
+      renderWeek(); renderGroceries();
     }
-
-    function saveServings() {
-      state.servings = Number(document.getElementById('servingsSel').value);
-      localStorage.setItem(KEYS.servings, String(state.servings));
-      renderGroceries();
-    }
-
-    function autoBuildPersonal() {
-      const all = allDishes();
-      state.personal = DAYS.map((day, i) => ({ day, dishId: all[i % all.length].id }));
-      savePlans();
-      renderWeek();
-      renderGroceries();
-    }
-
-    function copyChefPlan() {
-      state.personal = state.chef.map(d => ({ ...d }));
-      savePlans();
-      renderWeek();
-      renderGroceries();
-    }
-
-    function savePlans() {
-      localStorage.setItem(KEYS.chef, JSON.stringify(state.chef));
-      localStorage.setItem(KEYS.personal, JSON.stringify(state.personal));
-    }
+    function saveServings() { state.servings = Number(document.getElementById('servingsSel').value); localStorage.setItem(KEYS.servings, String(state.servings)); renderGroceries(); }
+    function autoBuildPersonal() { const all = allDishes(); state.personal = DAYS.map((day, i) => ({ day, dishId: all[i % all.length].id })); savePlans(); renderWeek(); renderGroceries(); }
+    function copyChefPlan() { state.personal = state.chef.map(d => ({ ...d })); savePlans(); renderWeek(); renderGroceries(); }
+    function savePlans() { localStorage.setItem(KEYS.chef, JSON.stringify(state.chef)); localStorage.setItem(KEYS.personal, JSON.stringify(state.personal)); }
 
     function renderWeek() {
       document.getElementById('weekList').innerHTML = curPlan().map((slot, idx) => {
         const d = byId(slot.dishId);
+        const label = slot.leftovers ? 'Leftovers (no extra buy)' : (slot.customTitle || d?.title || 'Open');
         return `
           <div class="bg-white border border-rule rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="text-[11px] font-semibold uppercase text-muted">${slot.day}</p>
-              <p class="font-medium text-sm truncate">${slot.customTitle || d?.title || 'Open'}</p>
+              <p class="font-medium text-sm truncate ${slot.leftovers ? 'text-sage' : ''}">${label}</p>
             </div>
             <button onclick="openSwap(${idx})" class="h-9 px-3.5 rounded-full border border-rule text-xs font-semibold shrink-0">Swap</button>
           </div>
@@ -821,49 +915,70 @@
       `).join('');
       document.getElementById('swapSheet').classList.remove('hidden');
     }
-
-    function pickSwap(dishId) {
-      curPlan()[state.swapIdx] = { day: DAYS[state.swapIdx], dishId };
-      savePlans(); closeSheet('swapSheet'); renderWeek(); renderGroceries();
-    }
-
-    function saveCustomDay() {
-      const t = document.getElementById('customDayText').value.trim();
-      if (!t) return;
-      curPlan()[state.swapIdx] = { day: DAYS[state.swapIdx], customTitle: t };
-      savePlans(); closeSheet('swapSheet'); renderWeek(); renderGroceries();
-    }
+    function setDayLeftovers() { curPlan()[state.swapIdx] = { day: DAYS[state.swapIdx], leftovers: true }; savePlans(); closeSheet('swapSheet'); renderWeek(); renderGroceries(); }
+    function pickSwap(dishId) { curPlan()[state.swapIdx] = { day: DAYS[state.swapIdx], dishId }; savePlans(); closeSheet('swapSheet'); renderWeek(); renderGroceries(); }
+    function saveCustomDay() { const t = document.getElementById('customDayText').value.trim(); if (!t) return; curPlan()[state.swapIdx] = { day: DAYS[state.swapIdx], customTitle: t }; savePlans(); closeSheet('swapSheet'); renderWeek(); renderGroceries(); }
 
     function renderGroceries() {
-      const set = new Set();
-      curPlan().forEach(s => byId(s.dishId)?.ingredients.forEach(i => set.add(i)));
-      const arr = [...set];
-      document.getElementById('groceryMeta').textContent = `${state.planMode === 'personal' ? `${state.servings} servings • ` : ''}${arr.length} items`;
-      document.getElementById('groceryList').innerHTML = arr.map(item => {
-        const chk = state.checked.includes(item);
-        return `
-          <label class="flex items-center gap-3 px-4 py-3 text-sm cursor-pointer">
-            <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleChk('${item.replace(/'/g, "\\'")}')" class="w-5 h-5 accent-terracotta" />
-            <span class="${chk ? 'line-through text-muted' : ''}">${item}</span>
-          </label>
-        `;
-      }).join('');
+      const scale = state.planMode === 'personal' ? state.servings / 2 : 1;
+      const hidePantry = document.getElementById('hidePantryToggle').checked;
+      const map = new Map();
+
+      curPlan().forEach(slot => {
+        if (slot.leftovers) return;
+        const d = byId(slot.dishId);
+        if (!d) return;
+        d.ingredients.forEach(ing => {
+          const obj = typeof ing === 'string' ? { qty: 1, unit: '', name: ing, aisle: 'Pantry & Tortillas' } : ing;
+          const lower = obj.name.toLowerCase();
+          if (hidePantry && PANTRY_WORDS.some(w => lower.includes(w))) return;
+          const key = `${obj.name.toLowerCase()}|${obj.unit}`;
+          const prev = map.get(key);
+          if (prev) prev.qty += (obj.qty || 0) * scale;
+          else map.set(key, { name: obj.name, unit: obj.unit, aisle: obj.aisle || 'Pantry & Tortillas', qty: (obj.qty || 0) * scale });
+        });
+      });
+
+      const grouped = {};
+      [...map.values()].forEach(item => {
+        if (!grouped[item.aisle]) grouped[item.aisle] = [];
+        grouped[item.aisle].push(item);
+      });
+
+      const aisles = Object.keys(grouped);
+      document.getElementById('groceryMeta').textContent = `${state.planMode === 'personal' ? `${state.servings} servings • ` : ''}${map.size} combined items`;
+      if (!aisles.length) {
+        document.getElementById('groceryList').innerHTML = '<div class="bg-white border border-rule rounded-2xl p-4 text-sm text-muted">No grocery items to show.</div>';
+        return;
+      }
+
+      document.getElementById('groceryList').innerHTML = aisles.map(aisle => `
+        <div class="bg-white border border-rule rounded-2xl overflow-hidden">
+          <p class="px-4 py-2 bg-parchment text-[11px] font-bold uppercase tracking-wider text-sage border-b border-rule">${aisle}</p>
+          <div class="divide-y divide-rule">
+            ${grouped[aisle].map(item => {
+              const label = `${item.qty ? Number(item.qty.toFixed(2)) + ' ' : ''}${item.unit ? item.unit + ' ' : ''}${item.name}`.trim();
+              const chk = state.checked.includes(label);
+              return `
+                <label class="flex items-center gap-3 px-4 py-3 text-sm cursor-pointer">
+                  <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleChk('${label.replace(/'/g, "\\'")}')" class="w-5 h-5 accent-terracotta" />
+                  <span class="${chk ? 'line-through text-muted' : ''}">${label}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
     }
 
-    function toggleChk(item) {
-      state.checked = state.checked.includes(item) ? state.checked.filter(x => x !== item) : [...state.checked, item];
-      localStorage.setItem(KEYS.checked, JSON.stringify(state.checked));
-      renderGroceries();
-    }
-
+    function toggleChk(item) { state.checked = state.checked.includes(item) ? state.checked.filter(x => x !== item) : [...state.checked, item]; localStorage.setItem(KEYS.checked, JSON.stringify(state.checked)); renderGroceries(); }
     function clearGroceryChecks() { state.checked = []; localStorage.setItem(KEYS.checked, '[]'); renderGroceries(); }
     function copyGroceries() {
-      const set = new Set();
-      curPlan().forEach(s => byId(s.dishId)?.ingredients.forEach(i => set.add(i)));
-      navigator.clipboard?.writeText([...set].join('\n'));
+      const lines = [...document.querySelectorAll('#groceryList label span')].map(el => el.textContent);
+      navigator.clipboard?.writeText(lines.join('\n'));
     }
 
-    // Easy Create Recipe + Starters
+    // Create Recipe
     function openCreateModal(prefillTitle = '') {
       document.getElementById('rTitle').value = prefillTitle;
       document.getElementById('rSteps').innerHTML = '';
@@ -871,70 +986,83 @@
       addStepInput('Cook until done.', 8);
       document.getElementById('createSheet').classList.remove('hidden');
     }
-
-    function openCreateModalFromQuery() {
-      openCreateModal(document.getElementById('searchInput').value.trim());
-    }
-
+    function openCreateModalFromQuery() { openCreateModal(document.getElementById('searchInput').value.trim()); }
     function applyStarter(kind) {
       document.getElementById('rSteps').innerHTML = '';
       if (kind === 'eggs') {
         document.getElementById('rTitle').value = 'Crispy Eggs & Toast';
         document.getElementById('rCuisine').value = 'Quick & Easy';
         document.getElementById('rMins').value = 8;
-        document.getElementById('rIngs').value = '2 eggs, 2 slices bread, 1 tbsp butter, salt & pepper';
-        addStepInput('Toast bread and melt butter in a skillet.', 3);
-        addStepInput('Fry eggs until whites set; serve with toast.', 3);
+        document.getElementById('rIngs').value = '2 eggs, 2 slices bread, 1 tbsp butter';
+        addStepInput('Toast bread and melt butter.', 3);
+        addStepInput('Fry eggs until whites set.', 3);
       } else if (kind === 'tacos') {
         document.getElementById('rTitle').value = '5-Min Street Tacos';
         document.getElementById('rCuisine').value = 'Mexican';
         document.getElementById('rMins').value = 12;
-        document.getElementById('rIngs').value = '6 corn tortillas, 1 cup cooked meat, onion, cilantro, salsa';
-        addStepInput('Warm tortillas and meat in a skillet.', 5);
-        addStepInput('Assemble with onion, cilantro, and salsa.', 2);
+        document.getElementById('rIngs').value = '6 corn tortillas, 1 cup cooked meat, 0.5 onion';
+        addStepInput('Warm tortillas and meat.', 5);
+        addStepInput('Assemble with onion and salsa.', 2);
       } else {
         document.getElementById('rTitle').value = 'One-Pot Broth Soup';
         document.getElementById('rCuisine').value = 'Quick & Easy';
         document.getElementById('rMins').value = 18;
-        document.getElementById('rIngs').value = '4 cups broth, 1 cup noodles or rice, 1 cup veggies';
+        document.getElementById('rIngs').value = '4 cups broth, 1 cup noodles, 1 cup veggies';
         addStepInput('Bring broth to a boil.', 5);
-        addStepInput('Simmer noodles and veggies until tender.', 8);
+        addStepInput('Simmer noodles and veggies.', 8);
       }
     }
-
     function addStepInput(text = '', min = 5) {
       const row = document.createElement('div');
       row.className = 'flex gap-2';
       row.innerHTML = `<input type="text" value="${text}" required placeholder="Step..." class="st flex-1 h-10 px-3 rounded-xl bg-white border border-rule text-sm" /><input type="number" min="0" value="${min}" class="sm w-20 h-10 px-2 rounded-xl bg-white border border-rule text-sm" />`;
       document.getElementById('rSteps').appendChild(row);
     }
-
     function saveCustomRecipe(e) {
       e.preventDefault();
       const title = document.getElementById('rTitle').value.trim();
       const cuisine = document.getElementById('rCuisine').value;
       const time = Number(document.getElementById('rMins').value) || 15;
-      const ingredients = document.getElementById('rIngs').value
-        .split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      const ingredients = document.getElementById('rIngs').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean)
+        .map(name => ({ qty: 1, unit: '', name, aisle: 'Pantry & Tortillas' }));
       const texts = [...document.querySelectorAll('.st')].map(i => i.value.trim());
       const mins = [...document.querySelectorAll('.sm')].map(i => Number(i.value) || 0);
       const map = { Trending: 'trending', 'Quick & Easy': 'quick', Mexican: 'mexican', Italian: 'italian', Greek: 'greek', Chinese: 'chinese' };
       const id = 'c-' + Date.now();
       state.custom.unshift({
-        id, title, cuisine, category: map[cuisine] || 'quick', time,
-        exclusive: false, isCustom: true, videoQuery: `${title} recipe`,
+        id, title, cuisine, category: map[cuisine] || 'quick', time, exclusive: false, isCustom: true,
+        videoQuery: `${title} recipe`,
         image: 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=900&q=80',
         ingredients, steps: texts.map((text, i) => ({ text, minutes: mins[i] || 0 })),
       });
       localStorage.setItem(KEYS.custom, JSON.stringify(state.custom));
-
-      if (document.getElementById('rAddToPlan').checked) {
-        state.personal[0] = { day: 'Monday', dishId: id };
-        savePlans();
-        renderWeek();
-        renderGroceries();
-      }
+      if (document.getElementById('rAddToPlan').checked) { state.personal[0] = { day: 'Monday', dishId: id }; savePlans(); renderWeek(); renderGroceries(); }
       closeSheet('createSheet'); e.target.reset(); renderDishes();
+    }
+
+    // Backup / Import
+    function openBackupSheet() {
+      document.getElementById('backupJsonArea').value = JSON.stringify(state.custom, null, 2);
+      document.getElementById('backupStatus').textContent = '';
+      document.getElementById('backupSheet').classList.remove('hidden');
+    }
+    function exportCustomJson() {
+      const txt = JSON.stringify(state.custom, null, 2);
+      document.getElementById('backupJsonArea').value = txt;
+      navigator.clipboard?.writeText(txt);
+      document.getElementById('backupStatus').textContent = 'Copied JSON backup to clipboard.';
+    }
+    function importCustomJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('backupJsonArea').value);
+        if (!Array.isArray(parsed)) throw new Error('Expected array');
+        state.custom = parsed.map((r, i) => ({ ...r, id: r.id || `imp-${Date.now()}-${i}`, isCustom: true }));
+        localStorage.setItem(KEYS.custom, JSON.stringify(state.custom));
+        document.getElementById('backupStatus').textContent = `Imported ${state.custom.length} custom recipes.`;
+        renderDishes();
+      } catch {
+        document.getElementById('backupStatus').textContent = 'Invalid JSON format.';
+      }
     }
 
     function openMemberSheet() { document.getElementById('memberSheet').classList.remove('hidden'); }
@@ -943,8 +1071,7 @@
 
     if (state.member) document.getElementById('memberBadge').textContent = 'Member';
     document.getElementById('servingsSel').value = String(state.servings);
-    updateGoogleSearchLink();
-    renderFilters(); renderDishes(); renderWeek(); renderGroceries();
+    updateGoogleSearchLink(); renderFilters(); renderDishes(); renderWeek(); renderGroceries();
     lucide.createIcons();
   </script>
 </body>
