@@ -57,7 +57,7 @@
       <div class="flex items-center gap-2 shrink-0">
         <button onclick="openCreateModal()" class="h-10 px-3 rounded-full bg-white border border-rule text-xs font-semibold inline-flex items-center gap-1 active:scale-95">
           <i data-lucide="plus" class="w-4 h-4 text-terracotta"></i>
-          <span>New</span>
+          <span>Add Recipe</span>
         </button>
         <button id="memberBadge" onclick="openMemberSheet()" class="h-10 px-3.5 rounded-full bg-terracotta text-cream text-xs font-semibold active:scale-95">
           Trial
@@ -71,7 +71,7 @@
     <!-- Quick Hero Strip -->
     <section class="bg-parchment border border-rule rounded-3xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Simple &amp; Trending</span>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Google Search + Custom Recipes</span>
         <span class="text-[11px] text-muted">Timed Cook Mode + Video</span>
       </div>
       <h1 class="font-serif text-2xl sm:text-3xl font-semibold leading-tight">
@@ -82,9 +82,9 @@
           <i data-lucide="timer" class="w-4 h-4 text-amber-300"></i>
           <span>Cook Chilaquiles</span>
         </button>
-        <button onclick="openVideoSheet('steak-tacos-simple')" class="h-12 px-3 rounded-2xl bg-white border border-rule text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98]">
-          <i data-lucide="play-circle" class="w-4 h-4 text-terracotta"></i>
-          <span>Steak Tacos Video</span>
+        <button onclick="openCreateModal()" class="h-12 px-3 rounded-2xl bg-white border border-rule text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98]">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-terracotta"></i>
+          <span>Quick Add Recipe</span>
         </button>
       </div>
     </section>
@@ -96,26 +96,61 @@
         <span id="dishCount" class="text-xs text-muted"></span>
       </div>
 
-      <!-- Large Search Input -->
-      <div class="relative">
-        <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input
-          id="searchInput"
-          type="search"
-          oninput="onSearch(this.value)"
-          placeholder="Search hot dogs, steak tacos, pozole, mole..."
-          class="w-full h-12 pl-10 pr-10 rounded-2xl bg-white border border-rule text-base focus:outline-none focus:border-terracotta"
-        />
-        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-muted" aria-label="Clear search">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
+      <!-- Search Bar + Direct Google Recipe Search -->
+      <form onsubmit="submitSearch(event)" class="space-y-2">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="searchInput"
+            type="search"
+            oninput="onSearch(this.value)"
+            placeholder="Filter dishes or search Google recipes..."
+            class="w-full h-12 pl-10 pr-10 rounded-2xl bg-white border border-rule text-base focus:outline-none focus:border-terracotta"
+          />
+          <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-muted" aria-label="Clear search">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a
+            id="googleSearchLink"
+            href="https://www.google.com/search?q=easy+recipe"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 h-10 px-3.5 rounded-xl bg-white border border-rule text-xs font-semibold text-charcoal inline-flex items-center justify-center gap-1.5 hover:border-terracotta"
+          >
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-terracotta"></i>
+            <span id="googleSearchLabel">Search Google for recipes</span>
+          </a>
+          <button
+            type="button"
+            onclick="openCreateModalFromQuery()"
+            class="h-10 px-3.5 rounded-xl bg-parchment border border-rule text-xs font-semibold text-charcoal shrink-0"
+          >
+            + Save as Dish
+          </button>
+        </div>
+      </form>
 
       <!-- Horizontal Filter Pills -->
       <div id="filterRow" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
       <!-- Single-Column Mobile Cards -->
       <div id="dishList" class="space-y-3.5"></div>
+
+      <!-- Empty State with Google Shortcut -->
+      <div id="emptyState" class="hidden bg-white border border-rule rounded-3xl p-5 text-center space-y-3">
+        <p class="font-serif text-lg font-semibold">No local match for "<span id="emptyQueryText"></span>"</p>
+        <div class="grid grid-cols-2 gap-2">
+          <a id="emptyGoogleLink" href="#" target="_blank" rel="noopener noreferrer" class="h-11 rounded-xl bg-charcoal text-cream text-xs font-semibold inline-flex items-center justify-center">
+            Find on Google
+          </a>
+          <button onclick="openCreateModalFromQuery()" class="h-11 rounded-xl bg-terracotta text-cream text-xs font-semibold">
+            Add This Recipe
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- 7-Day Planner Section -->
@@ -186,7 +221,7 @@
       </a>
       <button onclick="openCreateModal()" class="flex flex-col items-center justify-center gap-0.5 text-muted">
         <i data-lucide="plus-circle" class="w-5 h-5"></i>
-        <span>Create</span>
+        <span>Add</span>
       </button>
     </div>
   </nav>
@@ -294,34 +329,46 @@
     </div>
   </div>
 
-  <!-- Create Recipe Sheet -->
+  <!-- Easy Create Recipe Sheet -->
   <div id="createSheet" class="hidden fixed inset-0 z-50 bg-charcoal/60 flex items-end justify-center">
     <div class="bg-cream border-t border-rule rounded-t-3xl w-full max-w-xl sheet overflow-y-auto p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="font-serif text-xl font-semibold">Create Simple Recipe</h3>
+        <h3 class="font-serif text-xl font-semibold">Add Recipe Fast</h3>
         <button onclick="closeSheet('createSheet')" class="w-10 h-10 rounded-full bg-white border border-rule flex items-center justify-center">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+
+      <!-- Quick Starter Templates -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" onclick="applyStarter('eggs')" class="h-8 px-3 rounded-full bg-parchment border border-rule text-[11px] font-semibold shrink-0">Eggs &amp; Toast</button>
+        <button type="button" onclick="applyStarter('tacos')" class="h-8 px-3 rounded-full bg-parchment border border-rule text-[11px] font-semibold shrink-0">Quick Tacos</button>
+        <button type="button" onclick="applyStarter('soup')" class="h-8 px-3 rounded-full bg-parchment border border-rule text-[11px] font-semibold shrink-0">1-Pot Soup</button>
+      </div>
+
       <form onsubmit="saveCustomRecipe(event)" class="space-y-3">
-        <input id="rTitle" required type="text" placeholder="Dish name" class="w-full h-11 px-3.5 rounded-xl bg-white border border-rule text-sm" />
+        <input id="rTitle" required type="text" placeholder="Dish name (e.g. Birria Grilled Cheese)" class="w-full h-11 px-3.5 rounded-xl bg-white border border-rule text-sm" />
         <div class="grid grid-cols-2 gap-2">
           <select id="rCuisine" class="h-11 px-3 rounded-xl bg-white border border-rule text-sm">
             <option value="Quick & Easy">Quick &amp; Easy</option>
-            <option value="Trending">Trending</option>
             <option value="Mexican">Mexican</option>
+            <option value="Trending">Trending</option>
             <option value="Italian">Italian</option>
             <option value="Greek">Greek</option>
             <option value="Chinese">Chinese</option>
           </select>
           <input id="rMins" type="number" min="1" value="15" class="h-11 px-3 rounded-xl bg-white border border-rule text-sm" />
         </div>
-        <textarea id="rIngs" required rows="3" placeholder="Ingredients (one per line)" class="w-full p-3 rounded-xl bg-white border border-rule text-sm"></textarea>
+        <textarea id="rIngs" required rows="3" placeholder="Ingredients (comma or new line separated, e.g. 2 tortillas, 1 cup cheese)" class="w-full p-3 rounded-xl bg-white border border-rule text-sm"></textarea>
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-muted">Steps &amp; Timers (min)</span>
           <button type="button" onclick="addStepInput()" class="text-xs font-semibold text-terracotta">+ Add Step</button>
         </div>
         <div id="rSteps" class="space-y-2"></div>
+        <label class="flex items-center gap-2 text-xs font-medium text-charcoal pt-1">
+          <input id="rAddToPlan" type="checkbox" checked class="w-4 h-4 accent-terracotta" />
+          <span>Also add to Monday in My Personal 7-Day Plan</span>
+        </label>
         <button type="submit" class="w-full h-12 rounded-2xl bg-charcoal text-cream text-sm font-semibold">Save Recipe</button>
       </form>
     </div>
@@ -477,51 +524,6 @@
           { text: 'Roast at 425°F until browned and cooked through.', minutes: 22 },
         ],
       },
-      {
-        id: 'lemon-ricotta-pasta',
-        title: '15-Min Lemon Ricotta Pasta',
-        cuisine: 'Italian',
-        category: 'italian',
-        time: 15,
-        exclusive: false,
-        videoQuery: '15 minute lemon ricotta pasta recipe',
-        image: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['12 oz rigatoni', '3/4 cup ricotta', '1 lemon', '1/3 cup parmesan'],
-        steps: [
-          { text: 'Boil rigatoni until al dente.', minutes: 10 },
-          { text: 'Stir ricotta, lemon zest/juice, and pasta water; toss.', minutes: 3 },
-        ],
-      },
-      {
-        id: 'greek-lemon-bowls',
-        title: 'Greek Lemon Garlic Bowls',
-        cuisine: 'Greek',
-        category: 'greek',
-        time: 30,
-        exclusive: true,
-        videoQuery: 'greek lemon potatoes feta bowl recipe',
-        image: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['1 lb baby potatoes', '1/2 cup feta', 'Cucumber & tomato', 'Olive oil & oregano'],
-        steps: [
-          { text: 'Roast potatoes with olive oil and oregano.', minutes: 22 },
-          { text: 'Top with cucumber, tomato, and feta.', minutes: 3 },
-        ],
-      },
-      {
-        id: 'chili-garlic-noodles',
-        title: 'Sichuan Chili Garlic Noodles',
-        cuisine: 'Chinese',
-        category: 'chinese',
-        time: 18,
-        exclusive: false,
-        videoQuery: 'sichuan chili garlic noodles recipe',
-        image: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['10 oz noodles', '2 tbsp chili oil', '1 tbsp vinegar', '1 tbsp soy sauce', 'Green onions'],
-        steps: [
-          { text: 'Boil noodles and drain.', minutes: 6 },
-          { text: 'Toss with chili oil, vinegar, soy sauce, and scallions.', minutes: 3 },
-        ],
-      },
     ];
 
     const DEFAULT_PLAN = [
@@ -558,8 +560,7 @@
     function byId(id) { return allDishes().find(d => d.id === id) || null; }
 
     const CATS = [
-      ['all', 'All'], ['quick', 'Quick'], ['mexican', 'Mexican'], ['trending', 'Trending'],
-      ['italian', 'Italian'], ['greek', 'Greek'], ['chinese', 'Chinese'], ['mine', 'Mine'],
+      ['all', 'All'], ['quick', 'Quick'], ['mexican', 'Mexican'], ['trending', 'Trending'], ['mine', 'Mine'],
     ];
 
     function renderFilters() {
@@ -569,7 +570,31 @@
     }
 
     function setCat(c) { state.cat = c; renderFilters(); renderDishes(); }
-    function onSearch(v) { state.q = v.trim().toLowerCase(); document.getElementById('clearSearchBtn').classList.toggle('hidden', !v); renderDishes(); }
+
+    function updateGoogleSearchLink() {
+      const q = state.q ? `${state.q} recipe` : 'easy recipe';
+      const url = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+      document.getElementById('googleSearchLink').href = url;
+      document.getElementById('emptyGoogleLink').href = url;
+      document.getElementById('googleSearchLabel').textContent = state.q
+        ? `Search Google: "${state.q}"`
+        : 'Search Google for recipes';
+    }
+
+    function onSearch(v) {
+      state.q = v.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !v);
+      updateGoogleSearchLink();
+      renderDishes();
+    }
+
+    function submitSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('searchInput').value.trim();
+      const url = `https://www.google.com/search?q=${encodeURIComponent((q || 'easy') + ' recipe')}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
     function clearSearch() { document.getElementById('searchInput').value = ''; onSearch(''); }
 
     function renderDishes() {
@@ -580,6 +605,14 @@
         return `${d.title} ${d.cuisine} ${d.ingredients.join(' ')}`.toLowerCase().includes(state.q);
       });
       document.getElementById('dishCount').textContent = `${list.length} dishes`;
+      const empty = document.getElementById('emptyState');
+      if (!list.length) {
+        document.getElementById('dishList').innerHTML = '';
+        document.getElementById('emptyQueryText').textContent = state.q || state.cat;
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
       document.getElementById('dishList').innerHTML = list.map(d => {
         const locked = d.exclusive && !state.member;
         return `
@@ -830,12 +863,43 @@
       navigator.clipboard?.writeText([...set].join('\n'));
     }
 
-    // Create Recipe
-    function openCreateModal() {
+    // Easy Create Recipe + Starters
+    function openCreateModal(prefillTitle = '') {
+      document.getElementById('rTitle').value = prefillTitle;
       document.getElementById('rSteps').innerHTML = '';
       addStepInput('Prep ingredients and heat pan.', 2);
       addStepInput('Cook until done.', 8);
       document.getElementById('createSheet').classList.remove('hidden');
+    }
+
+    function openCreateModalFromQuery() {
+      openCreateModal(document.getElementById('searchInput').value.trim());
+    }
+
+    function applyStarter(kind) {
+      document.getElementById('rSteps').innerHTML = '';
+      if (kind === 'eggs') {
+        document.getElementById('rTitle').value = 'Crispy Eggs & Toast';
+        document.getElementById('rCuisine').value = 'Quick & Easy';
+        document.getElementById('rMins').value = 8;
+        document.getElementById('rIngs').value = '2 eggs, 2 slices bread, 1 tbsp butter, salt & pepper';
+        addStepInput('Toast bread and melt butter in a skillet.', 3);
+        addStepInput('Fry eggs until whites set; serve with toast.', 3);
+      } else if (kind === 'tacos') {
+        document.getElementById('rTitle').value = '5-Min Street Tacos';
+        document.getElementById('rCuisine').value = 'Mexican';
+        document.getElementById('rMins').value = 12;
+        document.getElementById('rIngs').value = '6 corn tortillas, 1 cup cooked meat, onion, cilantro, salsa';
+        addStepInput('Warm tortillas and meat in a skillet.', 5);
+        addStepInput('Assemble with onion, cilantro, and salsa.', 2);
+      } else {
+        document.getElementById('rTitle').value = 'One-Pot Broth Soup';
+        document.getElementById('rCuisine').value = 'Quick & Easy';
+        document.getElementById('rMins').value = 18;
+        document.getElementById('rIngs').value = '4 cups broth, 1 cup noodles or rice, 1 cup veggies';
+        addStepInput('Bring broth to a boil.', 5);
+        addStepInput('Simmer noodles and veggies until tender.', 8);
+      }
     }
 
     function addStepInput(text = '', min = 5) {
@@ -850,17 +914,26 @@
       const title = document.getElementById('rTitle').value.trim();
       const cuisine = document.getElementById('rCuisine').value;
       const time = Number(document.getElementById('rMins').value) || 15;
-      const ingredients = document.getElementById('rIngs').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const ingredients = document.getElementById('rIngs').value
+        .split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
       const texts = [...document.querySelectorAll('.st')].map(i => i.value.trim());
       const mins = [...document.querySelectorAll('.sm')].map(i => Number(i.value) || 0);
       const map = { Trending: 'trending', 'Quick & Easy': 'quick', Mexican: 'mexican', Italian: 'italian', Greek: 'greek', Chinese: 'chinese' };
+      const id = 'c-' + Date.now();
       state.custom.unshift({
-        id: 'c-' + Date.now(), title, cuisine, category: map[cuisine] || 'quick', time,
+        id, title, cuisine, category: map[cuisine] || 'quick', time,
         exclusive: false, isCustom: true, videoQuery: `${title} recipe`,
         image: 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=900&q=80',
         ingredients, steps: texts.map((text, i) => ({ text, minutes: mins[i] || 0 })),
       });
       localStorage.setItem(KEYS.custom, JSON.stringify(state.custom));
+
+      if (document.getElementById('rAddToPlan').checked) {
+        state.personal[0] = { day: 'Monday', dishId: id };
+        savePlans();
+        renderWeek();
+        renderGroceries();
+      }
       closeSheet('createSheet'); e.target.reset(); renderDishes();
     }
 
@@ -870,6 +943,7 @@
 
     if (state.member) document.getElementById('memberBadge').textContent = 'Member';
     document.getElementById('servingsSel').value = String(state.servings);
+    updateGoogleSearchLink();
     renderFilters(); renderDishes(); renderWeek(); renderGroceries();
     lucide.createIcons();
   </script>
