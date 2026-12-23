@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hearth &amp; Table — Editorial Cooking Subscription</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hearth &amp; Table — Mobile Cooking App</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
     tailwind.config = {
@@ -34,442 +34,279 @@
   <style>
     html { scroll-behavior: smooth; }
     body {
-      background-color: #FAF7F2;
+      background: #FAF7F2;
       color: #1F1D1B;
       font-family: Inter, system-ui, sans-serif;
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
     }
-    .recipe-card:hover .recipe-img { transform: scale(1.04); }
-    .recipe-img { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-    .modal-backdrop { backdrop-filter: blur(4px); }
-    .custom-scroll::-webkit-scrollbar { width: 6px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #D4CBBF; border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .sheet { max-height: 90dvh; }
   </style>
 </head>
-<body class="antialiased selection:bg-terracotta/20 selection:text-charcoal">
+<body class="antialiased">
 
-  <!-- Top Announcement Bar -->
-  <div class="bg-charcoal text-cream text-xs sm:text-sm py-2.5 px-4 text-center">
-    <span class="opacity-90">2026 Viral Dishes + Timed Step-by-Step Cook Mode —</span>
-    <button onclick="openSignupModal('annual')" class="underline underline-offset-4 font-medium text-amber-200 hover:text-white ml-1">
-      Claim 20% off Annual Membership
-    </button>
-  </div>
-
-  <!-- Navigation -->
-  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-rule">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <a href="#" class="flex items-center gap-2.5 shrink-0">
-        <span class="w-8 h-8 rounded-full bg-terracotta text-cream flex items-center justify-center font-serif italic text-lg">H</span>
-        <span class="font-serif text-xl sm:text-2xl font-semibold tracking-tight">Hearth &amp; Table</span>
+  <!-- Compact Mobile Header -->
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur border-b border-rule">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <a href="#sec-dishes" class="flex items-center gap-2 min-w-0">
+        <span class="w-7 h-7 rounded-full bg-terracotta text-cream flex items-center justify-center font-serif italic text-base shrink-0">H</span>
+        <span class="font-serif text-lg font-semibold truncate">Hearth &amp; Table</span>
       </a>
-
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-muted">
-        <a href="#recipes" class="hover:text-charcoal transition">Recipes</a>
-        <a href="#meal-plan" class="hover:text-charcoal transition">7-Day Planner</a>
-        <a href="#pricing" class="hover:text-charcoal transition">Membership</a>
-        <a href="#faq" class="hover:text-charcoal transition">FAQ</a>
-      </nav>
-
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        <button onclick="openCreateRecipeModal()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3 py-2 rounded-full border border-rule bg-white hover:border-charcoal transition">
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openCreateModal()" class="h-10 px-3 rounded-full bg-white border border-rule text-xs font-semibold inline-flex items-center gap-1 active:scale-95">
           <i data-lucide="plus" class="w-4 h-4 text-terracotta"></i>
-          <span class="hidden sm:inline">Create Recipe</span>
-          <span class="sm:hidden">New</span>
+          <span>New</span>
         </button>
-        <button id="authNavBtn" onclick="openSignupModal('monthly')" class="text-xs sm:text-sm font-medium px-4 py-2 rounded-full bg-terracotta text-cream hover:bg-terracotta-dark transition">
-          Join Free Trial
+        <button id="memberBadge" onclick="openMemberSheet()" class="h-10 px-3.5 rounded-full bg-terracotta text-cream text-xs font-semibold active:scale-95">
+          Trial
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="relative overflow-hidden border-b border-rule">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-6 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-parchment border border-rule text-xs font-medium text-sage">
-          <i data-lucide="flame" class="w-3.5 h-3.5 text-terracotta"></i>
-          Trending Google Dishes &bull; Timed Cook Mode &bull; 7-Day Plans
-        </div>
-        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.08] tracking-tight">
-          Cook what’s trending, <span class="italic text-terracotta">step by timed step.</span>
-        </h1>
-        <p class="text-base sm:text-lg text-muted leading-relaxed max-w-xl">
-          Explore viral 2026 dishes, global cuisines, and simple everyday meals. Build your own recipes, launch distraction-free Cook Mode with built-in timers, and sync a 7-day grocery list.
-        </p>
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a href="#recipes" class="px-6 py-3.5 rounded-full bg-charcoal text-cream text-sm font-medium hover:bg-terracotta transition">
-            Explore Dishes
-          </a>
-          <button onclick="openCreateRecipeModal()" class="px-6 py-3.5 rounded-full border border-rule bg-white text-sm font-medium hover:border-charcoal transition inline-flex items-center gap-2">
-            <i data-lucide="chef-hat" class="w-4 h-4 text-terracotta"></i>
-            Create Simple Recipe
-          </button>
-        </div>
-        <div class="flex flex-wrap items-center gap-6 pt-3 text-xs text-muted border-t border-rule/80">
-          <div><strong class="text-charcoal text-sm font-semibold">30+</strong> Tested Dishes</div>
-          <div><strong class="text-charcoal text-sm font-semibold">Built-in</strong> Step Timers</div>
-          <div><strong class="text-charcoal text-sm font-semibold">7-Day</strong> Personal Planner</div>
-        </div>
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-8">
+
+    <!-- Quick Hero Strip -->
+    <section class="bg-parchment border border-rule rounded-3xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Simple &amp; Trending</span>
+        <span class="text-[11px] text-muted">Timed Cook Mode + Video</span>
+      </div>
+      <h1 class="font-serif text-2xl sm:text-3xl font-semibold leading-tight">
+        Simple dishes, <span class="italic text-terracotta">thumb-friendly</span> steps.
+      </h1>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="openCookMode('chilaquiles-verdes-plato')" class="h-12 px-3 rounded-2xl bg-charcoal text-cream text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98]">
+          <i data-lucide="timer" class="w-4 h-4 text-amber-300"></i>
+          <span>Cook Chilaquiles</span>
+        </button>
+        <button onclick="openVideoSheet('steak-tacos-simple')" class="h-12 px-3 rounded-2xl bg-white border border-rule text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98]">
+          <i data-lucide="play-circle" class="w-4 h-4 text-terracotta"></i>
+          <span>Steak Tacos Video</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Dishes Section -->
+    <section id="sec-dishes" class="space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-2xl font-semibold">Dishes</h2>
+        <span id="dishCount" class="text-xs text-muted"></span>
       </div>
 
-      <div class="lg:col-span-6">
-        <div class="relative rounded-3xl overflow-hidden border border-rule shadow-xl bg-parchment aspect-[4/3]">
-          <img
-            src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1400&q=80"
-            alt="Warm rustic bowls and dishes on a wooden table"
-            class="w-full h-full object-cover"
-          />
-          <div class="absolute bottom-4 left-4 right-4 bg-cream/95 backdrop-blur border border-rule rounded-2xl p-4 flex items-center justify-between gap-4">
-            <div>
-              <p class="text-[11px] uppercase tracking-wider font-semibold text-terracotta">Trending on Google</p>
-              <p class="font-serif text-lg font-semibold">Dirty Spaghetti &amp; Garlic Crunch</p>
-              <p class="text-xs text-muted">20 min &bull; 6 ingredients &bull; Timed Cook Mode</p>
-            </div>
-            <button onclick="openCookMode('dirty-spaghetti')" class="shrink-0 px-4 py-2.5 rounded-full bg-terracotta text-cream text-xs font-semibold hover:bg-terracotta-dark transition flex items-center gap-1.5">
-              <i data-lucide="timer" class="w-3.5 h-3.5"></i>
-              Cook Now
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Recipe Catalog Section -->
-  <section id="recipes" class="py-16 lg:py-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-        <div>
-          <p class="text-xs uppercase tracking-widest font-semibold text-terracotta mb-2">Recipe Library</p>
-          <h2 class="font-serif text-3xl sm:text-4xl font-semibold">Popular Dishes &amp; Cuisines</h2>
-        </div>
-
-        <!-- Search Bar -->
-        <div class="relative w-full md:w-96">
-          <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input
-            id="recipeSearchInput"
-            type="text"
-            oninput="handleSearchInput(this.value)"
-            placeholder="Search dishes, ingredients, cuisines..."
-            class="w-full pl-10 pr-9 py-2.5 rounded-full bg-white border border-rule text-sm focus:outline-none focus:border-terracotta"
-          />
-          <button
-            id="clearSearchBtn"
-            onclick="clearSearch()"
-            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-charcoal"
-            aria-label="Clear search"
-          >
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Filter Tabs -->
-      <div id="filterTabs" class="flex flex-wrap items-center gap-2 mb-6">
-        <!-- Populated by JS -->
-      </div>
-
-      <div class="flex items-center justify-between text-xs text-muted mb-6">
-        <span id="resultCount">Showing dishes</span>
-        <button onclick="openCreateRecipeModal()" class="text-terracotta font-semibold hover:underline inline-flex items-center gap-1">
-          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add your own simple recipe
+      <!-- Large Search Input -->
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input
+          id="searchInput"
+          type="search"
+          oninput="onSearch(this.value)"
+          placeholder="Search hot dogs, steak tacos, pozole, mole..."
+          class="w-full h-12 pl-10 pr-10 rounded-2xl bg-white border border-rule text-base focus:outline-none focus:border-terracotta"
+        />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-muted" aria-label="Clear search">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- Recipe Grid -->
-      <div id="recipeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Populated by JS -->
-      </div>
+      <!-- Horizontal Filter Pills -->
+      <div id="filterRow" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
-      <!-- Empty State -->
-      <div id="emptyRecipesState" class="hidden text-center py-16 bg-parchment/60 border border-rule rounded-3xl mt-4">
-        <p class="font-serif text-2xl font-semibold mb-2">No dishes matched your search</p>
-        <p class="text-sm text-muted mb-5">Try another ingredient or create your own simple recipe.</p>
-        <div class="flex items-center justify-center gap-3">
-          <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-charcoal text-cream text-sm font-medium">
-            Reset Filters
-          </button>
-          <button onclick="openCreateRecipeModal()" class="px-5 py-2.5 rounded-full border border-rule bg-white text-sm font-medium">
-            Create Recipe
-          </button>
+      <!-- Single-Column Mobile Cards -->
+      <div id="dishList" class="space-y-3.5"></div>
+    </section>
+
+    <!-- 7-Day Planner Section -->
+    <section id="sec-plan" class="space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-serif text-2xl font-semibold">7-Day Plan</h2>
+        <div class="inline-flex p-1 rounded-full bg-parchment border border-rule">
+          <button id="btnChefPlan" onclick="setPlanMode('chef')" class="h-8 px-3 rounded-full text-xs font-semibold bg-charcoal text-cream">Chef</button>
+          <button id="btnMinePlan" onclick="setPlanMode('personal')" class="h-8 px-3 rounded-full text-xs font-semibold text-muted">Mine</button>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- 7-Day Meal Planner & Smart Grocery List -->
-  <section id="meal-plan" class="py-16 lg:py-20 bg-parchment/70 border-y border-rule">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+      <div id="personalBar" class="hidden bg-white border border-rule rounded-2xl p-3 flex flex-wrap items-center gap-2 text-xs">
+        <select id="servingsSel" onchange="saveServings()" class="h-9 px-2.5 rounded-xl bg-cream border border-rule font-medium">
+          <option value="1">1 serving</option>
+          <option value="2" selected>2 servings</option>
+          <option value="4">4 servings</option>
+          <option value="6">6 servings</option>
+        </select>
+        <button onclick="autoBuildPersonal()" class="h-9 px-3.5 rounded-xl bg-terracotta text-cream font-semibold">Auto-Fill</button>
+        <button onclick="copyChefPlan()" class="h-9 px-3 rounded-xl border border-rule font-semibold">Copy Chef</button>
+      </div>
+
+      <div id="weekList" class="space-y-2"></div>
+    </section>
+
+    <!-- Grocery List Section -->
+    <section id="sec-groceries" class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
         <div>
-          <p class="text-xs uppercase tracking-widest font-semibold text-sage mb-2">Weekly Planning</p>
-          <h2 class="font-serif text-3xl sm:text-4xl font-semibold">Editable 7-Day Meal Plan</h2>
+          <h2 class="font-serif text-2xl font-semibold">Grocery List</h2>
+          <p id="groceryMeta" class="text-xs text-muted"></p>
         </div>
-
-        <!-- Plan Switcher -->
-        <div class="inline-flex p-1 rounded-full bg-white border border-rule self-start">
-          <button id="tabChefPlan" onclick="switchPlanMode('chef')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-charcoal text-cream transition">
-            Chef's Weekly Plan
+        <div class="flex gap-2">
+          <button onclick="copyGroceries()" class="h-10 px-3.5 rounded-full bg-white border border-rule text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
           </button>
-          <button id="tabPersonalPlan" onclick="switchPlanMode('personal')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-muted hover:text-charcoal transition">
-            My Personal Plan
+          <button onclick="clearGroceryChecks()" class="h-10 px-3.5 rounded-full bg-parchment border border-rule text-xs font-semibold">
+            Uncheck
           </button>
         </div>
       </div>
+      <div id="groceryList" class="bg-white border border-rule rounded-2xl divide-y divide-rule"></div>
+    </section>
+  </main>
 
-      <!-- Personal Builder Bar -->
-      <div id="personalBuilderBar" class="hidden bg-white border border-rule rounded-2xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-4 text-sm">
-          <label class="flex items-center gap-2">
-            <span class="text-muted">Servings:</span>
-            <select id="personalServings" onchange="updatePersonalSettings()" class="border border-rule rounded-lg px-2.5 py-1.5 bg-cream font-medium">
-              <option value="1">1</option>
-              <option value="2" selected>2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="6">6</option>
-            </select>
-          </label>
-          <label class="flex items-center gap-2">
-            <span class="text-muted">Style:</span>
-            <select id="personalStyle" class="border border-rule rounded-lg px-2.5 py-1.5 bg-cream font-medium">
-              <option value="all">Balanced</option>
-              <option value="trending">Trending</option>
-              <option value="quick">Quick &amp; Easy</option>
-              <option value="vegetarian">Vegetarian</option>
-            </select>
-          </label>
-          <button onclick="buildPersonalWeek()" class="px-4 py-2 rounded-full bg-terracotta text-cream text-xs font-semibold hover:bg-terracotta-dark transition">
-            Auto-Build 7 Days
-          </button>
-          <button onclick="copyChefToPersonal()" class="px-3.5 py-2 rounded-full border border-rule text-xs font-medium hover:border-charcoal transition">
-            Copy Chef's Plan
-          </button>
-        </div>
-        <div class="flex items-center gap-3 text-xs text-muted">
-          <span id="planSummaryText">7 meals &bull; ~185 min total</span>
-          <button onclick="resetActivePlan()" class="text-terracotta font-semibold hover:underline">Reset</button>
-        </div>
-      </div>
+  <!-- Floating Mini Timer Pill -->
+  <button id="miniTimerBtn" onclick="reopenCookMode()" class="hidden fixed bottom-20 right-4 z-40 h-12 px-4 rounded-full bg-charcoal text-cream shadow-xl border border-white/15 inline-flex items-center gap-2 text-xs font-semibold">
+    <span class="w-2.5 h-2.5 rounded-full bg-terracotta animate-pulse"></span>
+    <span id="miniTimerText" class="font-mono text-sm">00:00</span>
+    <span>Cook Mode</span>
+  </button>
 
-      <!-- 7-Day Grid -->
-      <div id="sevenDayGrid" class="grid sm:grid-cols-2 lg:grid-cols-7 gap-3.5 mb-10">
-        <!-- Populated by JS -->
-      </div>
-
-      <!-- Smart Grocery List -->
-      <div class="bg-white border border-rule rounded-3xl p-6 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-rule mb-6">
-          <div>
-            <h3 class="font-serif text-2xl font-semibold">Smart Grocery List</h3>
-            <p id="grocerySubtitle" class="text-xs text-muted mt-1">Synced with your active 7-day meal plan</p>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <button onclick="copyGroceryList()" class="px-4 py-2 rounded-full border border-rule text-xs font-semibold hover:border-charcoal transition inline-flex items-center gap-1.5">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy List
-            </button>
-            <button onclick="clearCheckedGroceries()" class="px-4 py-2 rounded-full bg-parchment text-xs font-semibold hover:bg-rule/60 transition">
-              Clear Checks
-            </button>
-          </div>
-        </div>
-        <div id="groceryListContainer" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-sm">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Pricing Section -->
-  <section id="pricing" class="py-16 lg:py-20">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-10">
-        <p class="text-xs uppercase tracking-widest font-semibold text-terracotta mb-2">Membership</p>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold mb-3">Simple, transparent plans</h2>
-        <div class="inline-flex items-center gap-2 p-1 rounded-full bg-parchment border border-rule mt-3">
-          <button id="monthlyBtn" onclick="setBilling('monthly')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-charcoal text-cream">Monthly</button>
-          <button id="annualBtn" onclick="setBilling('annual')" class="px-4 py-1.5 rounded-full text-xs font-semibold text-muted">Annual (Save 20%)</button>
-        </div>
-      </div>
-
-      <div class="grid md:grid-cols-2 gap-6">
-        <div class="bg-white border border-rule rounded-3xl p-7 flex flex-col justify-between">
-          <div>
-            <p class="text-xs uppercase tracking-wider font-semibold text-muted">Home Cook</p>
-            <h3 class="font-serif text-2xl font-semibold mt-1">Monthly Access</h3>
-            <p id="monthlyPriceDisplay" class="font-serif text-4xl font-bold mt-4">$9<span class="text-sm font-sans font-normal text-muted">/month</span></p>
-            <ul class="mt-6 space-y-2.5 text-sm text-muted">
-              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-sage"></i> Full library + Trending 2026 dishes</li>
-              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-sage"></i> Timed Step-by-Step Cook Mode</li>
-              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-sage"></i> Custom recipes &amp; 7-day grocery sync</li>
-            </ul>
-          </div>
-          <button onclick="openSignupModal('monthly')" class="mt-8 w-full py-3 rounded-full border border-charcoal text-sm font-semibold hover:bg-charcoal hover:text-cream transition">
-            Start 7-Day Free Trial
-          </button>
-        </div>
-
-        <div class="bg-charcoal text-cream rounded-3xl p-7 flex flex-col justify-between">
-          <div>
-            <p class="text-xs uppercase tracking-wider font-semibold text-amber-300">Best Value</p>
-            <h3 class="font-serif text-2xl font-semibold mt-1">Annual Kitchen Pass</h3>
-            <p id="annualPriceDisplay" class="font-serif text-4xl font-bold mt-4">$72<span class="text-sm font-sans font-normal text-cream/70">/year</span></p>
-            <ul class="mt-6 space-y-2.5 text-sm text-cream/85">
-              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-300"></i> Everything in Monthly Access</li>
-              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-300"></i> Chef's &amp; Personal 7-day meal archives</li>
-              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-300"></i> Priority seasonal recipe drops</li>
-            </ul>
-          </div>
-          <button onclick="openSignupModal('annual')" class="mt-8 w-full py-3 rounded-full bg-terracotta text-cream text-sm font-semibold hover:bg-terracotta-dark transition">
-            Start Annual Trial
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section id="faq" class="py-16 border-t border-rule bg-parchment/50">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="font-serif text-3xl font-semibold text-center mb-8">Frequently Asked Questions</h2>
-      <div class="space-y-3">
-        <details class="bg-white border border-rule rounded-2xl p-5" open>
-          <summary class="font-semibold text-sm cursor-pointer">How does Step-by-Step Cook Mode with timers work?</summary>
-          <p class="text-sm text-muted mt-2">Open any dish, click <strong>Start Cook Mode</strong>, and each step with a timer gives you Start, Pause, and Reset controls plus a soft chime when finished. A floating timer pill stays visible while you browse other steps.</p>
-        </details>
-        <details class="bg-white border border-rule rounded-2xl p-5">
-          <summary class="font-semibold text-sm cursor-pointer">Are my custom recipes and 7-day plans saved?</summary>
-          <p class="text-sm text-muted mt-2">Yes—custom recipes, Chef's &amp; Personal 7-day plans, and grocery checkboxes are saved locally in your browser via <code>localStorage</code>.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="py-10 border-t border-rule text-center text-xs text-muted">
-    <p class="font-serif text-base text-charcoal mb-1">Hearth &amp; Table</p>
-    <p>Editorial cooking subscription demo &bull; Built with HTML, Tailwind CSS &amp; Vanilla JS</p>
-  </footer>
-
-  <!-- Recipe Detail Modal -->
-  <div id="recipeModal" class="hidden fixed inset-0 z-50 bg-charcoal/60 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-cream border border-rule rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scroll p-6 sm:p-8 relative">
-      <button onclick="closeRecipeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white border border-rule flex items-center justify-center hover:border-charcoal">
-        <i data-lucide="x" class="w-4 h-4"></i>
+  <!-- Sticky Bottom Thumb Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-cream/95 backdrop-blur border-t border-rule" style="padding-bottom: env(safe-area-inset-bottom);">
+    <div class="max-w-xl mx-auto grid grid-cols-4 h-16 text-[11px] font-semibold">
+      <a href="#sec-dishes" class="flex flex-col items-center justify-center gap-0.5 text-charcoal">
+        <i data-lucide="utensils" class="w-5 h-5 text-terracotta"></i>
+        <span>Dishes</span>
+      </a>
+      <a href="#sec-plan" class="flex flex-col items-center justify-center gap-0.5 text-muted">
+        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        <span>7-Day</span>
+      </a>
+      <a href="#sec-groceries" class="flex flex-col items-center justify-center gap-0.5 text-muted">
+        <i data-lucide="list-checks" class="w-5 h-5"></i>
+        <span>Groceries</span>
+      </a>
+      <button onclick="openCreateModal()" class="flex flex-col items-center justify-center gap-0.5 text-muted">
+        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+        <span>Create</span>
       </button>
-      <div id="recipeModalContent"></div>
+    </div>
+  </nav>
+
+  <!-- Recipe Bottom Sheet -->
+  <div id="recipeSheet" class="hidden fixed inset-0 z-50 bg-charcoal/60 flex items-end justify-center">
+    <div class="bg-cream border-t border-rule rounded-t-3xl w-full max-w-xl sheet overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <span id="sheetCuisine" class="text-xs font-semibold uppercase tracking-wider text-terracotta"></span>
+        <button onclick="closeSheet('recipeSheet')" class="w-10 h-10 rounded-full bg-white border border-rule flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Video Bottom Sheet -->
+  <div id="videoSheet" class="hidden fixed inset-0 z-50 bg-charcoal/75 flex items-end justify-center">
+    <div class="bg-cream border-t border-rule rounded-t-3xl w-full max-w-xl sheet overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="videoTitle" class="font-serif text-xl font-semibold truncate"></h3>
+        <button onclick="closeVideoSheet()" class="w-10 h-10 rounded-full bg-white border border-rule flex items-center justify-center shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="aspect-video w-full rounded-2xl overflow-hidden bg-charcoal border border-rule">
+        <iframe id="videoFrame" class="w-full h-full" src="" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="flex gap-2.5">
+        <a id="videoYtLink" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 h-12 rounded-2xl bg-charcoal text-cream text-sm font-semibold inline-flex items-center justify-center">
+          Open YouTube
+        </a>
+        <button onclick="closeVideoSheet(); openCookMode(state.videoId)" class="flex-1 h-12 rounded-2xl bg-terracotta text-cream text-sm font-semibold">
+          Cook Mode
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- Step-by-Step Cook Mode Modal -->
-  <div id="cookModeModal" class="hidden fixed inset-0 z-50 bg-charcoal/85 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-cream border border-rule rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto custom-scroll p-6 sm:p-8 relative">
-      <div class="flex items-center justify-between gap-4 pb-4 border-b border-rule mb-6">
-        <div>
-          <p class="text-[11px] uppercase tracking-wider font-semibold text-terracotta">Cook Mode</p>
-          <h3 id="cookModeTitle" class="font-serif text-2xl font-semibold"></h3>
+  <div id="cookModal" class="hidden fixed inset-0 z-50 bg-charcoal/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream border-t sm:border border-rule rounded-t-3xl sm:rounded-3xl w-full max-w-xl sheet overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Cook Mode</p>
+          <h3 id="cookTitle" class="font-serif text-xl font-semibold truncate"></h3>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="toggleCookIngredients()" class="px-3.5 py-2 rounded-full border border-rule bg-white text-xs font-semibold hover:border-charcoal">
-            Ingredients
-          </button>
-          <button onclick="closeCookMode()" class="w-9 h-9 rounded-full bg-white border border-rule flex items-center justify-center hover:border-charcoal">
-            <i data-lucide="x" class="w-4 h-4"></i>
+        <div class="flex gap-1.5 shrink-0">
+          <button onclick="openVideoSheet(state.cookId)" class="h-10 px-3 rounded-full bg-white border border-rule text-xs font-semibold">Video</button>
+          <button onclick="toggleCookIng()" class="h-10 px-3 rounded-full bg-white border border-rule text-xs font-semibold">Items</button>
+          <button onclick="closeCookMode()" class="w-10 h-10 rounded-full bg-white border border-rule flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
       </div>
 
-      <div id="cookIngredientsDrawer" class="hidden bg-parchment border border-rule rounded-2xl p-4 mb-5">
-        <p class="text-xs font-semibold uppercase tracking-wider text-sage mb-2">Ingredients Checklist</p>
-        <ul id="cookIngredientsList" class="grid sm:grid-cols-2 gap-1.5 text-sm"></ul>
-      </div>
+      <div id="cookIngBox" class="hidden bg-parchment border border-rule rounded-2xl p-3.5 space-y-2 text-sm"></div>
 
-      <div class="mb-5">
-        <div class="flex justify-between text-xs text-muted mb-1.5">
-          <span id="cookStepLabel">Step 1 of 1</span>
-          <span id="cookProgressPct">0%</span>
+      <div>
+        <div class="flex justify-between text-xs text-muted mb-1">
+          <span id="cookStepNum"></span>
+          <span id="cookPct"></span>
         </div>
         <div class="h-2 rounded-full bg-rule overflow-hidden">
-          <div id="cookProgressBar" class="h-full bg-terracotta transition-all duration-300" style="width: 0%"></div>
+          <div id="cookBar" class="h-full bg-terracotta transition-all"></div>
         </div>
       </div>
 
-      <div class="bg-white border border-rule rounded-2xl p-6 mb-6">
-        <p id="cookStepText" class="font-serif text-xl sm:text-2xl leading-relaxed text-charcoal mb-5"></p>
-
-        <div id="cookTimerBox" class="bg-parchment border border-rule rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <i data-lucide="timer" class="w-5 h-5 text-terracotta"></i>
-            <div>
-              <p class="text-[11px] uppercase tracking-wider text-muted font-semibold">Step Timer</p>
-              <p id="cookTimerDisplay" class="font-mono text-2xl font-bold text-charcoal">00:00</p>
-            </div>
+      <div class="bg-white border border-rule rounded-2xl p-4 space-y-4">
+        <p id="cookStepText" class="font-serif text-xl leading-snug"></p>
+        <div class="bg-parchment border border-rule rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-muted">Timer</p>
+            <p id="cookTimerText" class="font-mono text-3xl font-bold">00:00</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button id="timerToggleBtn" onclick="toggleTimer()" class="px-4 py-2 rounded-full bg-terracotta text-cream text-xs font-semibold hover:bg-terracotta-dark">
-              Start
-            </button>
-            <button onclick="resetTimer()" class="px-3.5 py-2 rounded-full border border-rule bg-white text-xs font-semibold hover:border-charcoal">
-              Reset
-            </button>
+          <div class="flex gap-2">
+            <button id="timerBtn" onclick="toggleTimer()" class="h-11 px-5 rounded-full bg-terracotta text-cream text-sm font-semibold">Start</button>
+            <button onclick="resetTimer()" class="h-11 px-4 rounded-full bg-white border border-rule text-sm font-semibold">Reset</button>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-3">
-        <button id="prevStepBtn" onclick="changeCookStep(-1)" class="px-5 py-2.5 rounded-full border border-rule bg-white text-sm font-semibold hover:border-charcoal disabled:opacity-40">
-          Previous
-        </button>
-        <button id="nextStepBtn" onclick="changeCookStep(1)" class="px-6 py-2.5 rounded-full bg-charcoal text-cream text-sm font-semibold hover:bg-terracotta transition">
-          Next Step
-        </button>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="prevBtn" onclick="stepCook(-1)" class="h-12 rounded-2xl bg-white border border-rule text-sm font-semibold disabled:opacity-40">Previous</button>
+        <button id="nextBtn" onclick="stepCook(1)" class="h-12 rounded-2xl bg-charcoal text-cream text-sm font-semibold">Next Step</button>
       </div>
     </div>
   </div>
 
-  <!-- Floating Mini Timer Pill -->
-  <button id="floatingTimerPill" onclick="reopenCookMode()" class="hidden fixed bottom-5 right-5 z-40 bg-charcoal text-cream px-4 py-2.5 rounded-full shadow-xl border border-white/15 flex items-center gap-2.5 text-xs font-semibold">
-    <span class="w-2 h-2 rounded-full bg-terracotta animate-pulse"></span>
-    <span id="floatingTimerText">00:00</span>
-    <span class="text-cream/70">Cook Mode</span>
-  </button>
-
-  <!-- Edit 7-Day Slot Modal -->
-  <div id="editSlotModal" class="hidden fixed inset-0 z-50 bg-charcoal/60 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-cream border border-rule rounded-3xl max-w-lg w-full p-6 relative">
-      <button onclick="closeEditSlotModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white border border-rule flex items-center justify-center">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-      <h3 id="editSlotTitle" class="font-serif text-2xl font-semibold mb-4">Edit Meal</h3>
-      <input id="slotSearchInput" type="text" oninput="renderSlotRecipeOptions()" placeholder="Filter recipes..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-rule text-sm mb-3" />
-      <div id="slotRecipeList" class="max-h-52 overflow-y-auto custom-scroll space-y-1.5 mb-4"></div>
-      <div class="border-t border-rule pt-4 space-y-2.5">
-        <p class="text-xs font-semibold uppercase tracking-wider text-muted">Or Custom Meal</p>
-        <input id="customSlotTitle" type="text" placeholder="e.g. Leftover Tacos or Avocado Toast" class="w-full px-3.5 py-2 rounded-xl bg-white border border-rule text-sm" />
-        <div class="flex gap-2">
-          <input id="customSlotMinutes" type="number" min="0" max="240" placeholder="Mins" class="w-24 px-3 py-2 rounded-xl bg-white border border-rule text-sm" />
-          <button onclick="saveCustomSlot()" class="flex-1 py-2 rounded-full bg-terracotta text-cream text-sm font-semibold hover:bg-terracotta-dark">
-            Save Custom Meal
-          </button>
-        </div>
+  <!-- Swap Day Sheet -->
+  <div id="swapSheet" class="hidden fixed inset-0 z-50 bg-charcoal/60 flex items-end justify-center">
+    <div class="bg-cream border-t border-rule rounded-t-3xl w-full max-w-xl sheet overflow-y-auto p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="swapTitle" class="font-serif text-xl font-semibold"></h3>
+        <button onclick="closeSheet('swapSheet')" class="w-10 h-10 rounded-full bg-white border border-rule flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="swapOptions" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      <div class="pt-2 border-t border-rule flex gap-2">
+        <input id="customDayText" type="text" placeholder="Custom meal or leftovers..." class="flex-1 h-11 px-3.5 rounded-xl bg-white border border-rule text-sm" />
+        <button onclick="saveCustomDay()" class="h-11 px-4 rounded-xl bg-terracotta text-cream text-sm font-semibold">Save</button>
       </div>
     </div>
   </div>
 
-  <!-- Create Simple Recipe Modal -->
-  <div id="createRecipeModal" class="hidden fixed inset-0 z-50 bg-charcoal/60 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-cream border border-rule rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto custom-scroll p-6 sm:p-7 relative">
-      <button onclick="closeCreateRecipeModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white border border-rule flex items-center justify-center">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-      <h3 class="font-serif text-2xl font-semibold mb-1">Create a Simple Recipe</h3>
-      <p class="text-xs text-muted mb-5">Add optional per-step timers so you can cook it step by step.</p>
-      <form onsubmit="submitCustomRecipe(event)" class="space-y-4">
-        <input id="newRecipeTitle" required type="text" placeholder="Dish name (e.g. Crispy Garlic Egg Toast)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rule text-sm" />
-        <div class="grid grid-cols-2 gap-3">
-          <select id="newRecipeCuisine" class="px-3.5 py-2.5 rounded-xl bg-white border border-rule text-sm">
+  <!-- Create Recipe Sheet -->
+  <div id="createSheet" class="hidden fixed inset-0 z-50 bg-charcoal/60 flex items-end justify-center">
+    <div class="bg-cream border-t border-rule rounded-t-3xl w-full max-w-xl sheet overflow-y-auto p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-semibold">Create Simple Recipe</h3>
+        <button onclick="closeSheet('createSheet')" class="w-10 h-10 rounded-full bg-white border border-rule flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveCustomRecipe(event)" class="space-y-3">
+        <input id="rTitle" required type="text" placeholder="Dish name" class="w-full h-11 px-3.5 rounded-xl bg-white border border-rule text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="rCuisine" class="h-11 px-3 rounded-xl bg-white border border-rule text-sm">
             <option value="Quick & Easy">Quick &amp; Easy</option>
             <option value="Trending">Trending</option>
             <option value="Mexican">Mexican</option>
@@ -477,54 +314,139 @@
             <option value="Greek">Greek</option>
             <option value="Chinese">Chinese</option>
           </select>
-          <input id="newRecipeTime" type="number" min="1" value="15" placeholder="Total mins" class="px-3.5 py-2.5 rounded-xl bg-white border border-rule text-sm" />
+          <input id="rMins" type="number" min="1" value="15" class="h-11 px-3 rounded-xl bg-white border border-rule text-sm" />
         </div>
-        <textarea id="newRecipeIngredients" required rows="3" placeholder="Ingredients (one per line, e.g. 2 eggs&#10;2 slices sourdough)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rule text-sm"></textarea>
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-muted">Steps &amp; Timers (minutes)</span>
-            <button type="button" onclick="addBuilderStepRow()" class="text-xs font-semibold text-terracotta hover:underline">+ Add Step</button>
-          </div>
-          <div id="builderStepsContainer" class="space-y-2"></div>
+        <textarea id="rIngs" required rows="3" placeholder="Ingredients (one per line)" class="w-full p-3 rounded-xl bg-white border border-rule text-sm"></textarea>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-muted">Steps &amp; Timers (min)</span>
+          <button type="button" onclick="addStepInput()" class="text-xs font-semibold text-terracotta">+ Add Step</button>
         </div>
-        <button type="submit" class="w-full py-3 rounded-full bg-charcoal text-cream text-sm font-semibold hover:bg-terracotta transition">
-          Save to My Recipes
-        </button>
+        <div id="rSteps" class="space-y-2"></div>
+        <button type="submit" class="w-full h-12 rounded-2xl bg-charcoal text-cream text-sm font-semibold">Save Recipe</button>
       </form>
     </div>
   </div>
 
-  <!-- Signup Modal -->
-  <div id="signupModal" class="hidden fixed inset-0 z-50 bg-charcoal/60 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-cream border border-rule rounded-3xl max-w-md w-full p-6 sm:p-7 relative">
-      <button onclick="closeSignupModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white border border-rule flex items-center justify-center">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-      <p class="text-xs uppercase tracking-wider font-semibold text-terracotta">7-Day Free Trial</p>
-      <h3 class="font-serif text-2xl font-semibold mt-1 mb-2">Join Hearth &amp; Table</h3>
-      <p id="signupPlanNote" class="text-sm text-muted mb-5">Cancel anytime before your trial ends.</p>
-      <form onsubmit="completeSignup(event)" class="space-y-3">
-        <input id="signupEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rule text-sm" />
-        <button type="submit" class="w-full py-3 rounded-full bg-terracotta text-cream text-sm font-semibold hover:bg-terracotta-dark">
-          Unlock Member Dishes
+  <!-- Trial Sheet -->
+  <div id="memberSheet" class="hidden fixed inset-0 z-50 bg-charcoal/60 flex items-end justify-center">
+    <div class="bg-cream border-t border-rule rounded-t-3xl w-full max-w-xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-semibold">7-Day Free Trial</h3>
+        <button onclick="closeSheet('memberSheet')" class="w-10 h-10 rounded-full bg-white border border-rule flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
+      </div>
+      <p class="text-sm text-muted">Unlock member-exclusive trending &amp; global dishes.</p>
+      <form onsubmit="activateTrial(event)" class="space-y-2.5">
+        <input type="email" required placeholder="you@example.com" class="w-full h-12 px-4 rounded-2xl bg-white border border-rule text-sm" />
+        <button class="w-full h-12 rounded-2xl bg-terracotta text-cream text-sm font-semibold">Unlock Member Dishes</button>
       </form>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEYS = {
-      customRecipes: 'ht_custom_recipes_v1',
-      chefPlan: 'ht_chef_plan_v1',
-      personalPlan: 'ht_personal_plan_v1',
-      personalServings: 'ht_personal_servings_v1',
-      checkedGroceries: 'ht_checked_groceries_v1',
-      member: 'ht_member_v1',
+    const KEYS = {
+      custom: 'ht_m_custom_v1',
+      chef: 'ht_m_chef_v2',
+      personal: 'ht_m_personal_v2',
+      servings: 'ht_m_servings_v1',
+      checked: 'ht_m_checked_v1',
+      member: 'ht_m_member_v1',
     };
-
     const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-    const BASE_RECIPES = [
+    const DISHES = [
+      {
+        id: 'classic-hot-dogs',
+        title: 'Skillet Hot Dogs',
+        cuisine: 'Quick & Easy',
+        category: 'quick',
+        time: 10,
+        exclusive: false,
+        videoQuery: 'easy skillet hot dogs recipe',
+        image: 'https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['4 hot dogs', '4 hot dog buns', '1 tbsp butter', 'Mustard, ketchup & relish'],
+        steps: [
+          { text: 'Sear hot dogs in a skillet over medium heat, turning until blistered.', minutes: 7 },
+          { text: 'Toast buns lightly with butter and load with your favorite toppings.', minutes: 2 },
+        ],
+      },
+      {
+        id: 'steak-tacos-simple',
+        title: 'Simple Steak Tacos',
+        cuisine: 'Mexican',
+        category: 'mexican',
+        time: 20,
+        exclusive: false,
+        videoQuery: 'easy carne asada steak tacos recipe',
+        image: 'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['1 lb steak (skirt or flank), diced', '8 corn tortillas', '1/2 white onion, diced', 'Cilantro, lime & salt'],
+        steps: [
+          { text: 'Season steak with salt and sear in a hot skillet until browned.', minutes: 8 },
+          { text: 'Warm tortillas on the comal; fill with steak, onion, cilantro, and lime.', minutes: 3 },
+        ],
+      },
+      {
+        id: 'chilaquiles-verdes-plato',
+        title: 'Chilaquiles Verdes con Arroz, Frijoles y Huevo',
+        cuisine: 'Mexican',
+        category: 'mexican',
+        time: 30,
+        exclusive: false,
+        videoQuery: 'how to make chilaquiles verdes con huevo arroz y frijoles',
+        image: 'https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcROnvsUsMXV1KT1GZ5KNxx4Dy7V1hseHzg3yiuBta27JvvjMr-d66_j2ggISV9K8nGiF-C_7gn9AkQSSi8',
+        ingredients: ['8 corn tortillas', '1.5 cups salsa verde', '2 eggs', '1 cup Mexican rice', '1 cup refried beans', 'Queso fresco & crema'],
+        steps: [
+          { text: 'Warm salsa verde, rice, and refried beans.', minutes: 5 },
+          { text: 'Crisp tortillas, then fold gently into salsa verde.', minutes: 4 },
+          { text: 'Fry eggs sunny-side up; plate with rice, beans, and toppings.', minutes: 4 },
+        ],
+      },
+      {
+        id: 'cheese-quesadillas-simple',
+        title: 'Crispy Cheese & Chicken Quesadillas',
+        cuisine: 'Mexican',
+        category: 'mexican',
+        time: 12,
+        exclusive: false,
+        videoQuery: 'easy crispy quesadillas recipe',
+        image: 'https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['4 flour tortillas', '2 cups shredded cheese', '1 cup cooked shredded chicken (optional)', 'Salsa & sour cream'],
+        steps: [
+          { text: 'Fill tortillas with cheese and chicken; fold in half.', minutes: 2 },
+          { text: 'Toast in a skillet over medium heat until golden and melted, flipping once.', minutes: 6 },
+        ],
+      },
+      {
+        id: 'easy-pozole-rojo',
+        title: 'Easy Weeknight Pozole Rojo',
+        cuisine: 'Mexican',
+        category: 'mexican',
+        time: 40,
+        exclusive: false,
+        videoQuery: 'easy pozole rojo recipe',
+        image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['1 can (29 oz) hominy, drained', '4 cups chicken or pork broth', '1.5 cups shredded chicken or pork', '1/2 cup red enchilada or chile sauce', 'Cabbage, radishes & lime'],
+        steps: [
+          { text: 'Simmer broth, hominy, shredded meat, and red chile sauce together.', minutes: 25 },
+          { text: 'Ladle into bowls and top with shredded cabbage, radishes, and lime.', minutes: 3 },
+        ],
+      },
+      {
+        id: 'simple-chicken-mole',
+        title: 'Simple Chicken Mole Bowl',
+        cuisine: 'Mexican',
+        category: 'mexican',
+        time: 25,
+        exclusive: false,
+        videoQuery: 'easy chicken mole recipe',
+        image: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['1 jar (8–12 oz) mole paste or sauce', '1.5 cups chicken broth', '2 cups shredded cooked chicken', '1.5 cups cooked rice', 'Sesame seeds'],
+        steps: [
+          { text: 'Whisk mole sauce with broth in a skillet and simmer until smooth.', minutes: 8 },
+          { text: 'Fold in shredded chicken to warm through; serve over rice with sesame seeds.', minutes: 6 },
+        ],
+      },
       {
         id: 'dirty-spaghetti',
         title: 'Dirty Spaghetti & Garlic Crunch',
@@ -532,27 +454,12 @@
         category: 'trending',
         time: 20,
         exclusive: false,
+        videoQuery: 'dirty spaghetti garlic chili crisp recipe',
         image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['12 oz spaghetti', '4 tbsp butter', '5 cloves garlic, minced', '1/2 cup grated parmesan', '1 tsp chili crisp', 'Fresh parsley'],
+        ingredients: ['12 oz spaghetti', '4 tbsp butter', '5 cloves garlic', '1/2 cup parmesan', '1 tsp chili crisp'],
         steps: [
-          { text: 'Boil salted water and cook spaghetti until al dente. Reserve 1/2 cup pasta water.', minutes: 9 },
-          { text: 'Melt butter with garlic and chili crisp over medium-low heat until fragrant.', minutes: 3 },
-          { text: 'Toss pasta, splash of pasta water, and parmesan until glossy; top with parsley.', minutes: 2 },
-        ],
-      },
-      {
-        id: 'beef-broth-bowl',
-        title: 'Crispy Rice Beef Broth Bowl',
-        cuisine: 'Trending',
-        category: 'trending',
-        time: 25,
-        exclusive: true,
-        image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['2 cups cooked jasmine rice', '3 cups rich beef broth', '8 oz ground beef', '1 tbsp soy sauce', '2 green onions', '1 soft-boiled egg'],
-        steps: [
-          { text: 'Crisp cooked rice in a skillet with oil until golden at the edges.', minutes: 6 },
-          { text: 'Brown ground beef with soy sauce, then simmer beef broth in a separate pot.', minutes: 8 },
-          { text: 'Ladle hot broth over crispy rice, top with beef, egg, and scallions.', minutes: 2 },
+          { text: 'Boil spaghetti until al dente; save pasta water.', minutes: 9 },
+          { text: 'Melt butter with garlic & chili crisp, then toss with pasta.', minutes: 4 },
         ],
       },
       {
@@ -562,53 +469,42 @@
         category: 'quick',
         time: 28,
         exclusive: false,
+        videoQuery: 'sheet pan honey garlic chicken broccoli recipe',
         image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['1.5 lb chicken thighs', '3 tbsp honey', '3 cloves garlic', '2 tbsp soy sauce', '1 lb broccoli florets'],
+        ingredients: ['1.5 lb chicken thighs', '3 tbsp honey', '3 cloves garlic', '2 tbsp soy sauce', '1 lb broccoli'],
         steps: [
-          { text: 'Whisk honey, garlic, and soy sauce; toss with chicken and broccoli on a sheet pan.', minutes: 4 },
-          { text: 'Roast at 425°F (220°C) until chicken is cooked through and caramelized.', minutes: 22 },
+          { text: 'Coat chicken and broccoli in honey, garlic, and soy sauce.', minutes: 4 },
+          { text: 'Roast at 425°F until browned and cooked through.', minutes: 22 },
         ],
       },
       {
-        id: 'street-tacos-al-pastor',
-        title: 'Skillet Pineapple Pork Tacos',
-        cuisine: 'Mexican',
-        category: 'mexican',
-        time: 25,
-        exclusive: false,
-        image: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['1 lb pork tenderloin, diced', '8 corn tortillas', '1/2 cup pineapple chunks', '1/2 white onion', 'Cilantro & lime'],
-        steps: [
-          { text: 'Sear diced pork with cumin and chili powder in a hot skillet.', minutes: 10 },
-          { text: 'Char pineapple and warm tortillas; assemble with onion, cilantro, and lime.', minutes: 4 },
-        ],
-      },
-      {
-        id: 'lemon-herb-pasta',
+        id: 'lemon-ricotta-pasta',
         title: '15-Min Lemon Ricotta Pasta',
         cuisine: 'Italian',
         category: 'italian',
         time: 15,
         exclusive: false,
+        videoQuery: '15 minute lemon ricotta pasta recipe',
         image: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['12 oz rigatoni', '3/4 cup whole-milk ricotta', 'Zest & juice of 1 lemon', '1/3 cup parmesan', 'Black pepper'],
+        ingredients: ['12 oz rigatoni', '3/4 cup ricotta', '1 lemon', '1/3 cup parmesan'],
         steps: [
-          { text: 'Cook rigatoni in salted water until al dente.', minutes: 10 },
-          { text: 'Stir ricotta, lemon zest, juice, and pasta water into a silky sauce; toss.', minutes: 3 },
+          { text: 'Boil rigatoni until al dente.', minutes: 10 },
+          { text: 'Stir ricotta, lemon zest/juice, and pasta water; toss.', minutes: 3 },
         ],
       },
       {
-        id: 'greek-lemon-potatoes',
+        id: 'greek-lemon-bowls',
         title: 'Greek Lemon Garlic Bowls',
         cuisine: 'Greek',
         category: 'greek',
         time: 30,
         exclusive: true,
+        videoQuery: 'greek lemon potatoes feta bowl recipe',
         image: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['1 lb baby potatoes', '1/2 cup feta cheese', '1 cup cucumber & tomato', '2 tbsp olive oil', 'Dried oregano'],
+        ingredients: ['1 lb baby potatoes', '1/2 cup feta', 'Cucumber & tomato', 'Olive oil & oregano'],
         steps: [
-          { text: 'Roast halved potatoes with olive oil and oregano.', minutes: 22 },
-          { text: 'Top with cucumber, tomato, and crumbled feta.', minutes: 3 },
+          { text: 'Roast potatoes with olive oil and oregano.', minutes: 22 },
+          { text: 'Top with cucumber, tomato, and feta.', minutes: 3 },
         ],
       },
       {
@@ -618,176 +514,93 @@
         category: 'chinese',
         time: 18,
         exclusive: false,
+        videoQuery: 'sichuan chili garlic noodles recipe',
         image: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['10 oz wheat noodles', '2 tbsp chili oil', '1 tbsp black vinegar', '1 tbsp soy sauce', 'Green onions'],
+        ingredients: ['10 oz noodles', '2 tbsp chili oil', '1 tbsp vinegar', '1 tbsp soy sauce', 'Green onions'],
         steps: [
-          { text: 'Boil noodles until tender and drain.', minutes: 6 },
-          { text: 'Pour hot chili oil over garlic and scallions, then toss with noodles and vinegar.', minutes: 3 },
-        ],
-      },
-      {
-        id: 'dumpling-lasagna',
-        title: 'Viral Dumpling Lasagna Bake',
-        cuisine: 'Trending',
-        category: 'trending',
-        time: 35,
-        exclusive: true,
-        image: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=900&q=80',
-        ingredients: ['16 frozen dumplings', '1.5 cups marinara', '1 cup mozzarella', '1/4 cup heavy cream', 'Basil'],
-        steps: [
-          { text: 'Layer dumplings in a baking dish with marinara, cream, and mozzarella.', minutes: 5 },
-          { text: 'Bake covered at 400°F until bubbly and golden.', minutes: 25 },
+          { text: 'Boil noodles and drain.', minutes: 6 },
+          { text: 'Toss with chili oil, vinegar, soy sauce, and scallions.', minutes: 3 },
         ],
       },
     ];
 
-    const DEFAULT_CHEF_PLAN = [
-      { day: 'Monday', recipeId: 'honey-garlic-chicken' },
-      { day: 'Tuesday', recipeId: 'dirty-spaghetti' },
-      { day: 'Wednesday', recipeId: 'street-tacos-al-pastor' },
-      { day: 'Thursday', recipeId: 'lemon-herb-pasta' },
-      { day: 'Friday', recipeId: 'chili-garlic-noodles' },
-      { day: 'Saturday', recipeId: 'beef-broth-bowl' },
-      { day: 'Sunday', recipeId: 'greek-lemon-potatoes' },
+    const DEFAULT_PLAN = [
+      { day: 'Monday', dishId: 'classic-hot-dogs' },
+      { day: 'Tuesday', dishId: 'steak-tacos-simple' },
+      { day: 'Wednesday', dishId: 'cheese-quesadillas-simple' },
+      { day: 'Thursday', dishId: 'simple-chicken-mole' },
+      { day: 'Friday', dishId: 'dirty-spaghetti' },
+      { day: 'Saturday', dishId: 'chilaquiles-verdes-plato' },
+      { day: 'Sunday', dishId: 'easy-pozole-rojo' },
     ];
 
-    let state = {
-      activeCategory: 'all',
-      searchQuery: '',
+    const state = {
+      cat: 'all',
+      q: '',
       planMode: 'chef',
-      billing: 'monthly',
-      editingDayIndex: null,
-      activeRecipeId: null,
-      cookRecipeId: null,
-      cookStepIndex: 0,
-      timerSeconds: 0,
-      timerRunning: false,
-      timerInterval: null,
-      customRecipes: loadJson(STORAGE_KEYS.customRecipes, []),
-      chefPlan: loadJson(STORAGE_KEYS.chefPlan, DEFAULT_CHEF_PLAN),
-      personalPlan: loadJson(STORAGE_KEYS.personalPlan, DEFAULT_CHEF_PLAN.map(d => ({ ...d }))),
-      personalServings: Number(localStorage.getItem(STORAGE_KEYS.personalServings) || 2),
-      checkedGroceries: loadJson(STORAGE_KEYS.checkedGroceries, []),
-      isMember: localStorage.getItem(STORAGE_KEYS.member) === 'true',
+      swapIdx: null,
+      videoId: null,
+      cookId: null,
+      stepIdx: 0,
+      sec: 0,
+      running: false,
+      interval: null,
+      custom: load(KEYS.custom, []),
+      chef: load(KEYS.chef, DEFAULT_PLAN),
+      personal: load(KEYS.personal, DEFAULT_PLAN.map(d => ({ ...d }))),
+      servings: Number(localStorage.getItem(KEYS.servings) || 2),
+      checked: load(KEYS.checked, []),
+      member: localStorage.getItem(KEYS.member) === 'true',
     };
 
-    function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
-    }
+    function load(k, fb) { try { return JSON.parse(localStorage.getItem(k)) || fb; } catch { return fb; } }
+    function allDishes() { return [...state.custom, ...DISHES]; }
+    function byId(id) { return allDishes().find(d => d.id === id) || null; }
 
-    function allRecipes() {
-      return [...state.customRecipes, ...BASE_RECIPES];
-    }
-
-    function getRecipeById(id) {
-      return allRecipes().find(r => r.id === id) || null;
-    }
-
-    // Filter Tabs
-    const CATEGORIES = [
-      { id: 'all', label: 'All Dishes' },
-      { id: 'trending', label: 'Trending on Google' },
-      { id: 'quick', label: 'Quick & Easy' },
-      { id: 'mexican', label: 'Mexican' },
-      { id: 'italian', label: 'Italian' },
-      { id: 'greek', label: 'Greek' },
-      { id: 'chinese', label: 'Chinese' },
-      { id: 'mine', label: 'My Recipes' },
+    const CATS = [
+      ['all', 'All'], ['quick', 'Quick'], ['mexican', 'Mexican'], ['trending', 'Trending'],
+      ['italian', 'Italian'], ['greek', 'Greek'], ['chinese', 'Chinese'], ['mine', 'Mine'],
     ];
 
-    function renderFilterTabs() {
-      const container = document.getElementById('filterTabs');
-      container.innerHTML = CATEGORIES.map(cat => {
-        const active = state.activeCategory === cat.id;
-        return `
-          <button
-            onclick="setCategory('${cat.id}')"
-            class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition ${
-              active
-                ? 'bg-charcoal text-cream border-charcoal'
-                : 'bg-white text-muted border-rule hover:border-charcoal hover:text-charcoal'
-            }"
-          >${cat.label}</button>
-        `;
-      }).join('');
+    function renderFilters() {
+      document.getElementById('filterRow').innerHTML = CATS.map(([id, label]) => `
+        <button onclick="setCat('${id}')" class="h-10 px-4 rounded-full text-xs font-semibold shrink-0 border ${state.cat === id ? 'bg-charcoal text-cream border-charcoal' : 'bg-white text-muted border-rule'}">${label}</button>
+      `).join('');
     }
 
-    function setCategory(cat) {
-      state.activeCategory = cat;
-      renderFilterTabs();
-      renderRecipes();
-    }
+    function setCat(c) { state.cat = c; renderFilters(); renderDishes(); }
+    function onSearch(v) { state.q = v.trim().toLowerCase(); document.getElementById('clearSearchBtn').classList.toggle('hidden', !v); renderDishes(); }
+    function clearSearch() { document.getElementById('searchInput').value = ''; onSearch(''); }
 
-    function handleSearchInput(val) {
-      state.searchQuery = val.trim().toLowerCase();
-      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
-      renderRecipes();
-    }
-
-    function clearSearch() {
-      const input = document.getElementById('recipeSearchInput');
-      input.value = '';
-      handleSearchInput('');
-    }
-
-    function resetFilters() {
-      state.activeCategory = 'all';
-      clearSearch();
-      renderFilterTabs();
-      renderRecipes();
-    }
-
-    function renderRecipes() {
-      const q = state.searchQuery;
-      const list = allRecipes().filter(r => {
-        const matchesCat =
-          state.activeCategory === 'all' ||
-          (state.activeCategory === 'mine' && r.isCustom) ||
-          r.category === state.activeCategory;
-        if (!matchesCat) return false;
-        if (!q) return true;
-        const hay = `${r.title} ${r.cuisine} ${r.ingredients.join(' ')}`.toLowerCase();
-        return hay.includes(q);
+    function renderDishes() {
+      const list = allDishes().filter(d => {
+        const okCat = state.cat === 'all' || (state.cat === 'mine' && d.isCustom) || d.category === state.cat;
+        if (!okCat) return false;
+        if (!state.q) return true;
+        return `${d.title} ${d.cuisine} ${d.ingredients.join(' ')}`.toLowerCase().includes(state.q);
       });
-
-      const grid = document.getElementById('recipeGrid');
-      const empty = document.getElementById('emptyRecipesState');
-      document.getElementById('resultCount').textContent = `Showing ${list.length} dish${list.length === 1 ? '' : 'es'}`;
-
-      if (!list.length) {
-        grid.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
-      }
-      empty.classList.add('hidden');
-
-      grid.innerHTML = list.map(r => {
-        const locked = r.exclusive && !state.isMember;
+      document.getElementById('dishCount').textContent = `${list.length} dishes`;
+      document.getElementById('dishList').innerHTML = list.map(d => {
+        const locked = d.exclusive && !state.member;
         return `
-          <article class="recipe-card bg-white border border-rule rounded-3xl overflow-hidden flex flex-col justify-between">
-            <div>
-              <div class="relative aspect-[16/10] bg-parchment overflow-hidden">
-                <img src="${r.image}" alt="${r.title}" class="recipe-img w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80'" />
-                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-cream/95 text-[11px] font-semibold text-charcoal border border-rule">
-                  ${r.isCustom ? 'My Recipe' : r.cuisine}
-                </span>
-                ${locked ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-charcoal/90 text-amber-200 text-[11px] font-semibold">Member</span>` : ''}
-              </div>
-              <div class="p-5">
-                <h3 class="font-serif text-xl font-semibold leading-snug">${r.title}</h3>
-                <p class="text-xs text-muted mt-1.5">${r.time} min &bull; ${r.ingredients.length} ingredients &bull; ${r.steps.length} timed steps</p>
+          <article class="bg-white border border-rule rounded-3xl overflow-hidden">
+            <div class="flex gap-3.5 p-3.5">
+              <img src="${d.image}" alt="${d.title}" class="w-24 h-24 rounded-2xl object-cover bg-parchment shrink-0" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80'" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-semibold text-terracotta">${d.isCustom ? 'My Recipe' : d.cuisine}</span>
+                  ${locked ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-charcoal text-amber-200 font-semibold">Member</span>' : ''}
+                </div>
+                <h3 class="font-serif text-lg font-semibold leading-snug line-clamp-2">${d.title}</h3>
+                <p class="text-xs text-muted mt-1">${d.time} min &bull; ${d.steps.length} timed steps</p>
               </div>
             </div>
-            <div class="px-5 pb-5 flex items-center gap-2">
-              <button onclick="openRecipeModal('${r.id}')" class="flex-1 py-2.5 rounded-full bg-parchment hover:bg-rule/70 text-xs font-semibold transition">
-                View Recipe
+            <div class="grid grid-cols-3 gap-2 px-3.5 pb-3.5">
+              <button onclick="openRecipe('${d.id}')" class="h-11 rounded-xl bg-parchment text-xs font-semibold">Recipe</button>
+              <button onclick="openVideoSheet('${d.id}')" class="h-11 rounded-xl bg-white border border-rule text-xs font-semibold inline-flex items-center justify-center gap-1">
+                <i data-lucide="play" class="w-3.5 h-3.5 text-terracotta"></i> Video
               </button>
-              <button onclick="openCookMode('${r.id}')" class="px-4 py-2.5 rounded-full bg-terracotta text-cream hover:bg-terracotta-dark text-xs font-semibold transition inline-flex items-center gap-1">
+              <button onclick="openCookMode('${d.id}')" class="h-11 rounded-xl bg-terracotta text-cream text-xs font-semibold inline-flex items-center justify-center gap-1">
                 <i data-lucide="timer" class="w-3.5 h-3.5"></i> Cook
               </button>
             </div>
@@ -797,483 +610,267 @@
       lucide.createIcons();
     }
 
-    // Recipe Modal
-    function openRecipeModal(id) {
-      const r = getRecipeById(id);
-      if (!r) return;
-      if (r.exclusive && !state.isMember) {
-        openSignupModal('monthly');
-        return;
-      }
-      state.activeRecipeId = id;
-      document.getElementById('recipeModalContent').innerHTML = `
-        <img src="${r.image}" alt="${r.title}" class="w-full h-56 object-cover rounded-2xl mb-5" />
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-terracotta">${r.cuisine}</span>
-            <h3 class="font-serif text-3xl font-semibold">${r.title}</h3>
-          </div>
-          <button onclick="closeRecipeModal(); openCookMode('${r.id}')" class="px-5 py-2.5 rounded-full bg-terracotta text-cream text-sm font-semibold hover:bg-terracotta-dark inline-flex items-center gap-2">
-            <i data-lucide="timer" class="w-4 h-4"></i> Start Cook Mode
-          </button>
+    function openRecipe(id) {
+      const d = byId(id);
+      if (!d) return;
+      if (d.exclusive && !state.member) { openMemberSheet(); return; }
+      document.getElementById('sheetCuisine').textContent = `${d.cuisine} • ${d.time} min`;
+      document.getElementById('sheetBody').innerHTML = `
+        <h3 class="font-serif text-2xl font-semibold">${d.title}</h3>
+        <button onclick="closeSheet('recipeSheet'); openCookMode('${d.id}')" class="w-full h-12 rounded-2xl bg-terracotta text-cream text-sm font-semibold">Start Timed Cook Mode</button>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Ingredients</p>
+          <ul class="space-y-1.5 text-sm">${d.ingredients.map(i => `<li>• ${i}</li>`).join('')}</ul>
         </div>
-        <div class="grid sm:grid-cols-2 gap-6 pt-4 border-t border-rule">
-          <div>
-            <h4 class="font-semibold text-sm uppercase tracking-wider text-muted mb-2.5">Ingredients</h4>
-            <ul class="space-y-1.5 text-sm">
-              ${r.ingredients.map(i => `<li class="flex items-start gap-2"><span class="text-terracotta">&bull;</span>${i}</li>`).join('')}
-            </ul>
-          </div>
-          <div>
-            <h4 class="font-semibold text-sm uppercase tracking-wider text-muted mb-2.5">Steps</h4>
-            <ol class="space-y-2.5 text-sm">
-              ${r.steps.map((s, idx) => `
-                <li class="bg-white border border-rule rounded-xl p-3">
-                  <strong class="text-charcoal">Step ${idx + 1}:</strong> ${s.text}
-                  ${s.minutes ? `<span class="block text-xs text-terracotta font-semibold mt-1">Timer: ${s.minutes} min</span>` : ''}
-                </li>
-              `).join('')}
-            </ol>
-          </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Steps</p>
+          <ol class="space-y-2 text-sm">${d.steps.map((s, i) => `<li class="bg-white border border-rule rounded-xl p-3"><strong>${i + 1}.</strong> ${s.text} ${s.minutes ? `<span class="text-terracotta font-semibold">(${s.minutes}m)</span>` : ''}</li>`).join('')}</ol>
         </div>
       `;
-      document.getElementById('recipeModal').classList.remove('hidden');
-      lucide.createIcons();
+      document.getElementById('recipeSheet').classList.remove('hidden');
     }
 
-    function closeRecipeModal() {
-      document.getElementById('recipeModal').classList.add('hidden');
+    function openVideoSheet(id) {
+      const d = byId(id);
+      if (!d) return;
+      if (d.exclusive && !state.member) { openMemberSheet(); return; }
+      state.videoId = id;
+      const q = d.videoQuery || `${d.title} recipe`;
+      document.getElementById('videoTitle').textContent = d.title;
+      document.getElementById('videoFrame').src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(q)}`;
+      document.getElementById('videoYtLink').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+      document.getElementById('videoSheet').classList.remove('hidden');
     }
 
-    // Step-by-Step Cook Mode & Timer
+    function closeVideoSheet() {
+      document.getElementById('videoFrame').src = '';
+      closeSheet('videoSheet');
+    }
+
+    // Cook Mode
     function openCookMode(id) {
-      const r = getRecipeById(id);
-      if (!r) return;
-      if (r.exclusive && !state.isMember) {
-        openSignupModal('monthly');
-        return;
-      }
-      state.cookRecipeId = id;
-      state.cookStepIndex = 0;
-      document.getElementById('cookModeTitle').textContent = r.title;
-      document.getElementById('cookIngredientsList').innerHTML = r.ingredients
-        .map(ing => `<label class="flex items-center gap-2"><input type="checkbox" class="accent-terracotta" /><span>${ing}</span></label>`)
-        .join('');
-      document.getElementById('cookIngredientsDrawer').classList.add('hidden');
-      document.getElementById('cookModeModal').classList.remove('hidden');
-      document.getElementById('floatingTimerPill').classList.add('hidden');
-      loadStepTimer();
-      renderCookStep();
-      lucide.createIcons();
+      const d = byId(id);
+      if (!d) return;
+      if (d.exclusive && !state.member) { openMemberSheet(); return; }
+      state.cookId = id;
+      state.stepIdx = 0;
+      document.getElementById('cookTitle').textContent = d.title;
+      document.getElementById('cookIngBox').innerHTML = d.ingredients.map(i => `<label class="flex items-center gap-2"><input type="checkbox" class="accent-terracotta" /><span>${i}</span></label>`).join('');
+      document.getElementById('cookIngBox').classList.add('hidden');
+      document.getElementById('miniTimerBtn').classList.add('hidden');
+      document.getElementById('cookModal').classList.remove('hidden');
+      loadTimer();
+      renderCook();
     }
 
     function reopenCookMode() {
-      if (!state.cookRecipeId) return;
-      document.getElementById('cookModeModal').classList.remove('hidden');
-      document.getElementById('floatingTimerPill').classList.add('hidden');
+      if (!state.cookId) return;
+      document.getElementById('cookModal').classList.remove('hidden');
+      document.getElementById('miniTimerBtn').classList.add('hidden');
     }
 
     function closeCookMode() {
-      document.getElementById('cookModeModal').classList.add('hidden');
-      if (state.timerRunning || state.timerSeconds > 0) {
-        document.getElementById('floatingTimerPill').classList.remove('hidden');
-      }
+      document.getElementById('cookModal').classList.add('hidden');
+      if (state.running || state.sec > 0) document.getElementById('miniTimerBtn').classList.remove('hidden');
     }
 
-    function toggleCookIngredients() {
-      document.getElementById('cookIngredientsDrawer').classList.toggle('hidden');
+    function toggleCookIng() { document.getElementById('cookIngBox').classList.toggle('hidden'); }
+
+    function loadTimer() {
+      clearInterval(state.interval);
+      state.running = false;
+      const d = byId(state.cookId);
+      state.sec = (d?.steps[state.stepIdx]?.minutes || 0) * 60;
+      paintTimer();
     }
 
-    function loadStepTimer() {
-      stopTimerInterval();
-      state.timerRunning = false;
-      const r = getRecipeById(state.cookRecipeId);
-      const step = r?.steps[state.cookStepIndex];
-      state.timerSeconds = (step?.minutes || 0) * 60;
-      updateTimerDisplay();
+    function renderCook() {
+      const d = byId(state.cookId);
+      const total = d.steps.length;
+      const s = d.steps[state.stepIdx];
+      document.getElementById('cookStepNum').textContent = `Step ${state.stepIdx + 1} of ${total}`;
+      document.getElementById('cookPct').textContent = `${Math.round(((state.stepIdx + 1) / total) * 100)}%`;
+      document.getElementById('cookBar').style.width = `${Math.round(((state.stepIdx + 1) / total) * 100)}%`;
+      document.getElementById('cookStepText').textContent = s.text;
+      document.getElementById('prevBtn').disabled = state.stepIdx === 0;
+      document.getElementById('nextBtn').textContent = state.stepIdx === total - 1 ? 'Done' : 'Next Step';
     }
 
-    function renderCookStep() {
-      const r = getRecipeById(state.cookRecipeId);
-      if (!r) return;
-      const total = r.steps.length;
-      const step = r.steps[state.cookStepIndex];
-      const pct = Math.round(((state.cookStepIndex + 1) / total) * 100);
-      document.getElementById('cookStepLabel').textContent = `Step ${state.cookStepIndex + 1} of ${total}`;
-      document.getElementById('cookProgressPct').textContent = `${pct}%`;
-      document.getElementById('cookProgressBar').style.width = `${pct}%`;
-      document.getElementById('cookStepText').textContent = step.text;
-      document.getElementById('prevStepBtn').disabled = state.cookStepIndex === 0;
-      document.getElementById('nextStepBtn').textContent = state.cookStepIndex === total - 1 ? 'Finish Cooking' : 'Next Step';
-    }
-
-    function changeCookStep(delta) {
-      const r = getRecipeById(state.cookRecipeId);
-      if (!r) return;
-      const next = state.cookStepIndex + delta;
-      if (next >= r.steps.length) {
-        stopTimerInterval();
-        state.timerRunning = false;
-        state.timerSeconds = 0;
-        closeCookMode();
-        return;
-      }
+    function stepCook(delta) {
+      const d = byId(state.cookId);
+      const next = state.stepIdx + delta;
+      if (next >= d.steps.length) { clearInterval(state.interval); state.running = false; state.sec = 0; closeCookMode(); return; }
       if (next < 0) return;
-      state.cookStepIndex = next;
-      loadStepTimer();
-      renderCookStep();
+      state.stepIdx = next;
+      loadTimer();
+      renderCook();
     }
 
     function toggleTimer() {
-      if (state.timerRunning) {
-        stopTimerInterval();
-        state.timerRunning = false;
-        updateTimerDisplay();
-        return;
-      }
-      if (state.timerSeconds <= 0) state.timerSeconds = 60;
-      state.timerRunning = true;
-      updateTimerDisplay();
-      state.timerInterval = setInterval(() => {
-        if (state.timerSeconds > 0) {
-          state.timerSeconds -= 1;
-          updateTimerDisplay();
-        } else {
-          stopTimerInterval();
-          state.timerRunning = false;
-          playTimerChime();
-          updateTimerDisplay();
-        }
+      if (state.running) { clearInterval(state.interval); state.running = false; paintTimer(); return; }
+      if (state.sec <= 0) state.sec = 60;
+      state.running = true;
+      paintTimer();
+      state.interval = setInterval(() => {
+        if (state.sec > 0) { state.sec--; paintTimer(); }
+        else { clearInterval(state.interval); state.running = false; paintTimer(); }
       }, 1000);
     }
 
-    function resetTimer() {
-      stopTimerInterval();
-      state.timerRunning = false;
-      const r = getRecipeById(state.cookRecipeId);
-      state.timerSeconds = (r?.steps[state.cookStepIndex]?.minutes || 0) * 60;
-      updateTimerDisplay();
+    function resetTimer() { loadTimer(); }
+    function paintTimer() {
+      const txt = `${String(Math.floor(state.sec / 60)).padStart(2, '0')}:${String(state.sec % 60).padStart(2, '0')}`;
+      document.getElementById('cookTimerText').textContent = txt;
+      document.getElementById('miniTimerText').textContent = txt;
+      document.getElementById('timerBtn').textContent = state.running ? 'Pause' : 'Start';
     }
 
-    function stopTimerInterval() {
-      if (state.timerInterval) {
-        clearInterval(state.timerInterval);
-        state.timerInterval = null;
-      }
+    // 7-Day Plan & Groceries
+    function curPlan() { return state.planMode === 'chef' ? state.chef : state.personal; }
+    function setPlanMode(m) {
+      state.planMode = m;
+      document.getElementById('btnChefPlan').className = `h-8 px-3 rounded-full text-xs font-semibold ${m === 'chef' ? 'bg-charcoal text-cream' : 'text-muted'}`;
+      document.getElementById('btnMinePlan').className = `h-8 px-3 rounded-full text-xs font-semibold ${m === 'personal' ? 'bg-charcoal text-cream' : 'text-muted'}`;
+      document.getElementById('personalBar').classList.toggle('hidden', m !== 'personal');
+      renderWeek();
+      renderGroceries();
     }
 
-    function formatMMSS(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${m}:${s}`;
+    function saveServings() {
+      state.servings = Number(document.getElementById('servingsSel').value);
+      localStorage.setItem(KEYS.servings, String(state.servings));
+      renderGroceries();
     }
 
-    function updateTimerDisplay() {
-      const txt = formatMMSS(state.timerSeconds);
-      document.getElementById('cookTimerDisplay').textContent = txt;
-      document.getElementById('floatingTimerText').textContent = txt;
-      document.getElementById('timerToggleBtn').textContent = state.timerRunning ? 'Pause' : 'Start';
-    }
-
-    function playTimerChime() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = 660;
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.8);
-      } catch {}
-    }
-
-    // 7-Day Meal Plan & Smart Grocery List
-    function activePlan() {
-      return state.planMode === 'chef' ? state.chefPlan : state.personalPlan;
-    }
-
-    function switchPlanMode(mode) {
-      state.planMode = mode;
-      const isPersonal = mode === 'personal';
-      document.getElementById('tabChefPlan').className = `px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${!isPersonal ? 'bg-charcoal text-cream' : 'text-muted hover:text-charcoal'}`;
-      document.getElementById('tabPersonalPlan').className = `px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${isPersonal ? 'bg-charcoal text-cream' : 'text-muted hover:text-charcoal'}`;
-      document.getElementById('personalBuilderBar').classList.toggle('hidden', !isPersonal);
-      renderSevenDayPlan();
-      renderGroceryList();
-    }
-
-    function updatePersonalSettings() {
-      state.personalServings = Number(document.getElementById('personalServings').value);
-      localStorage.setItem(STORAGE_KEYS.personalServings, String(state.personalServings));
-      renderGroceryList();
-    }
-
-    function buildPersonalWeek() {
-      const style = document.getElementById('personalStyle').value;
-      const pool = allRecipes().filter(r => style === 'all' || r.category === style || (style === 'mine' && r.isCustom));
-      const source = pool.length ? pool : allRecipes();
-      state.personalPlan = DAYS.map((day, idx) => ({
-        day,
-        recipeId: source[idx % source.length].id,
-      }));
+    function autoBuildPersonal() {
+      const all = allDishes();
+      state.personal = DAYS.map((day, i) => ({ day, dishId: all[i % all.length].id }));
       savePlans();
-      renderSevenDayPlan();
-      renderGroceryList();
+      renderWeek();
+      renderGroceries();
     }
 
-    function copyChefToPersonal() {
-      state.personalPlan = state.chefPlan.map(d => ({ ...d }));
+    function copyChefPlan() {
+      state.personal = state.chef.map(d => ({ ...d }));
       savePlans();
-      renderSevenDayPlan();
-      renderGroceryList();
-    }
-
-    function resetActivePlan() {
-      if (state.planMode === 'chef') {
-        state.chefPlan = DEFAULT_CHEF_PLAN.map(d => ({ ...d }));
-      } else {
-        state.personalPlan = DEFAULT_CHEF_PLAN.map(d => ({ ...d }));
-      }
-      savePlans();
-      renderSevenDayPlan();
-      renderGroceryList();
+      renderWeek();
+      renderGroceries();
     }
 
     function savePlans() {
-      localStorage.setItem(STORAGE_KEYS.chefPlan, JSON.stringify(state.chefPlan));
-      localStorage.setItem(STORAGE_KEYS.personalPlan, JSON.stringify(state.personalPlan));
+      localStorage.setItem(KEYS.chef, JSON.stringify(state.chef));
+      localStorage.setItem(KEYS.personal, JSON.stringify(state.personal));
     }
 
-    function renderSevenDayPlan() {
-      const plan = activePlan();
-      const grid = document.getElementById('sevenDayGrid');
-      let totalMins = 0;
-
-      grid.innerHTML = plan.map((slot, idx) => {
-        const recipe = getRecipeById(slot.recipeId);
-        const title = slot.customTitle || recipe?.title || 'Open Day';
-        const mins = slot.customMinutes ?? recipe?.time ?? 0;
-        totalMins += Number(mins) || 0;
-
+    function renderWeek() {
+      document.getElementById('weekList').innerHTML = curPlan().map((slot, idx) => {
+        const d = byId(slot.dishId);
         return `
-          <div class="bg-white border border-rule rounded-2xl p-3.5 flex flex-col justify-between">
-            <div>
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">${slot.day}</p>
-              <p class="font-serif text-sm font-semibold mt-1 leading-snug">${title}</p>
-              <p class="text-[11px] text-muted mt-1">${mins ? `${mins} min` : 'Flexible'}</p>
+          <div class="bg-white border border-rule rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[11px] font-semibold uppercase text-muted">${slot.day}</p>
+              <p class="font-medium text-sm truncate">${slot.customTitle || d?.title || 'Open'}</p>
             </div>
-            <button onclick="openEditSlotModal(${idx})" class="mt-3 w-full py-1.5 rounded-full border border-rule text-[11px] font-semibold hover:border-charcoal transition">
-              Edit / Swap
-            </button>
+            <button onclick="openSwap(${idx})" class="h-9 px-3.5 rounded-full border border-rule text-xs font-semibold shrink-0">Swap</button>
           </div>
         `;
       }).join('');
-
-      document.getElementById('planSummaryText').textContent = `${plan.length} days • ~${totalMins} min total`;
     }
 
-    function openEditSlotModal(idx) {
-      state.editingDayIndex = idx;
-      const slot = activePlan()[idx];
-      document.getElementById('editSlotTitle').textContent = `Edit ${slot.day}`;
-      document.getElementById('slotSearchInput').value = '';
-      document.getElementById('customSlotTitle').value = slot.customTitle || '';
-      document.getElementById('customSlotMinutes').value = slot.customMinutes ?? '';
-      renderSlotRecipeOptions();
-      document.getElementById('editSlotModal').classList.remove('hidden');
-    }
-
-    function closeEditSlotModal() {
-      document.getElementById('editSlotModal').classList.add('hidden');
-    }
-
-    function renderSlotRecipeOptions() {
-      const q = document.getElementById('slotSearchInput').value.trim().toLowerCase();
-      const matches = allRecipes().filter(r => r.title.toLowerCase().includes(q) || r.cuisine.toLowerCase().includes(q));
-      document.getElementById('slotRecipeList').innerHTML = matches.map(r => `
-        <button onclick="assignSlotRecipe('${r.id}')" class="w-full text-left px-3 py-2 rounded-xl bg-white border border-rule hover:border-terracotta text-xs flex items-center justify-between">
-          <span class="font-medium">${r.title}</span>
-          <span class="text-muted">${r.time}m</span>
+    function openSwap(idx) {
+      state.swapIdx = idx;
+      document.getElementById('swapTitle').textContent = `Swap ${DAYS[idx]}`;
+      document.getElementById('customDayText').value = curPlan()[idx].customTitle || '';
+      document.getElementById('swapOptions').innerHTML = allDishes().map(d => `
+        <button onclick="pickSwap('${d.id}')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-white border border-rule text-xs font-semibold flex justify-between">
+          <span class="truncate pr-2">${d.title}</span><span class="text-muted">${d.time}m</span>
         </button>
       `).join('');
+      document.getElementById('swapSheet').classList.remove('hidden');
     }
 
-    function assignSlotRecipe(recipeId) {
-      const plan = activePlan();
-      plan[state.editingDayIndex] = { day: DAYS[state.editingDayIndex], recipeId };
-      savePlans();
-      closeEditSlotModal();
-      renderSevenDayPlan();
-      renderGroceryList();
+    function pickSwap(dishId) {
+      curPlan()[state.swapIdx] = { day: DAYS[state.swapIdx], dishId };
+      savePlans(); closeSheet('swapSheet'); renderWeek(); renderGroceries();
     }
 
-    function saveCustomSlot() {
-      const title = document.getElementById('customSlotTitle').value.trim();
-      if (!title) return;
-      const mins = Number(document.getElementById('customSlotMinutes').value) || 15;
-      const plan = activePlan();
-      plan[state.editingDayIndex] = { day: DAYS[state.editingDayIndex], customTitle: title, customMinutes: mins };
-      savePlans();
-      closeEditSlotModal();
-      renderSevenDayPlan();
-      renderGroceryList();
+    function saveCustomDay() {
+      const t = document.getElementById('customDayText').value.trim();
+      if (!t) return;
+      curPlan()[state.swapIdx] = { day: DAYS[state.swapIdx], customTitle: t };
+      savePlans(); closeSheet('swapSheet'); renderWeek(); renderGroceries();
     }
 
-    function renderGroceryList() {
-      const plan = activePlan();
-      const items = new Set();
-      plan.forEach(slot => {
-        const r = getRecipeById(slot.recipeId);
-        if (r) r.ingredients.forEach(i => items.add(i));
-      });
-      const arr = Array.from(items);
-      const container = document.getElementById('groceryListContainer');
-      const sub = document.getElementById('grocerySubtitle');
-      sub.textContent = `${state.planMode === 'personal' ? `My Personal Plan (${state.personalServings} servings)` : "Chef's Weekly Plan"} • ${arr.length} items`;
-
-      if (!arr.length) {
-        container.innerHTML = '<p class="text-muted text-sm">Add catalog dishes to your 7-day plan to generate ingredients.</p>';
-        return;
-      }
-
-      container.innerHTML = arr.map(item => {
-        const checked = state.checkedGroceries.includes(item);
+    function renderGroceries() {
+      const set = new Set();
+      curPlan().forEach(s => byId(s.dishId)?.ingredients.forEach(i => set.add(i)));
+      const arr = [...set];
+      document.getElementById('groceryMeta').textContent = `${state.planMode === 'personal' ? `${state.servings} servings • ` : ''}${arr.length} items`;
+      document.getElementById('groceryList').innerHTML = arr.map(item => {
+        const chk = state.checked.includes(item);
         return `
-          <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-cream border border-rule cursor-pointer">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGroceryCheck('${item.replace(/'/g, "\\'")}')" class="accent-terracotta" />
-            <span class="${checked ? 'line-through text-muted' : ''}">${item}</span>
+          <label class="flex items-center gap-3 px-4 py-3 text-sm cursor-pointer">
+            <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleChk('${item.replace(/'/g, "\\'")}')" class="w-5 h-5 accent-terracotta" />
+            <span class="${chk ? 'line-through text-muted' : ''}">${item}</span>
           </label>
         `;
       }).join('');
     }
 
-    function toggleGroceryCheck(item) {
-      if (state.checkedGroceries.includes(item)) {
-        state.checkedGroceries = state.checkedGroceries.filter(i => i !== item);
-      } else {
-        state.checkedGroceries.push(item);
-      }
-      localStorage.setItem(STORAGE_KEYS.checkedGroceries, JSON.stringify(state.checkedGroceries));
-      renderGroceryList();
+    function toggleChk(item) {
+      state.checked = state.checked.includes(item) ? state.checked.filter(x => x !== item) : [...state.checked, item];
+      localStorage.setItem(KEYS.checked, JSON.stringify(state.checked));
+      renderGroceries();
     }
 
-    function clearCheckedGroceries() {
-      state.checkedGroceries = [];
-      localStorage.setItem(STORAGE_KEYS.checkedGroceries, JSON.stringify([]));
-      renderGroceryList();
+    function clearGroceryChecks() { state.checked = []; localStorage.setItem(KEYS.checked, '[]'); renderGroceries(); }
+    function copyGroceries() {
+      const set = new Set();
+      curPlan().forEach(s => byId(s.dishId)?.ingredients.forEach(i => set.add(i)));
+      navigator.clipboard?.writeText([...set].join('\n'));
     }
 
-    function copyGroceryList() {
-      const plan = activePlan();
-      const items = new Set();
-      plan.forEach(slot => {
-        const r = getRecipeById(slot.recipeId);
-        if (r) r.ingredients.forEach(i => items.add(i));
-      });
-      navigator.clipboard?.writeText(Array.from(items).join('\n'));
+    // Create Recipe
+    function openCreateModal() {
+      document.getElementById('rSteps').innerHTML = '';
+      addStepInput('Prep ingredients and heat pan.', 2);
+      addStepInput('Cook until done.', 8);
+      document.getElementById('createSheet').classList.remove('hidden');
     }
 
-    // Create Simple Recipe Builder
-    function openCreateRecipeModal() {
-      document.getElementById('builderStepsContainer').innerHTML = '';
-      addBuilderStepRow('Prep ingredients and heat pan.', 2);
-      addBuilderStepRow('Cook until tender and season to taste.', 8);
-      document.getElementById('createRecipeModal').classList.remove('hidden');
+    function addStepInput(text = '', min = 5) {
+      const row = document.createElement('div');
+      row.className = 'flex gap-2';
+      row.innerHTML = `<input type="text" value="${text}" required placeholder="Step..." class="st flex-1 h-10 px-3 rounded-xl bg-white border border-rule text-sm" /><input type="number" min="0" value="${min}" class="sm w-20 h-10 px-2 rounded-xl bg-white border border-rule text-sm" />`;
+      document.getElementById('rSteps').appendChild(row);
     }
 
-    function closeCreateRecipeModal() {
-      document.getElementById('createRecipeModal').classList.add('hidden');
-    }
-
-    function addBuilderStepRow(text = '', minutes = 5) {
-      const div = document.createElement('div');
-      div.className = 'flex gap-2';
-      div.innerHTML = `
-        <input type="text" value="${text}" placeholder="Step instruction..." class="builder-step-text flex-1 px-3 py-2 rounded-xl bg-white border border-rule text-sm" required />
-        <input type="number" min="0" max="180" value="${minutes}" placeholder="Min" class="builder-step-min w-20 px-2.5 py-2 rounded-xl bg-white border border-rule text-sm" />
-      `;
-      document.getElementById('builderStepsContainer').appendChild(div);
-    }
-
-    function submitCustomRecipe(e) {
+    function saveCustomRecipe(e) {
       e.preventDefault();
-      const title = document.getElementById('newRecipeTitle').value.trim();
-      const cuisine = document.getElementById('newRecipeCuisine').value;
-      const time = Number(document.getElementById('newRecipeTime').value) || 15;
-      const ingredients = document.getElementById('newRecipeIngredients').value
-        .split('\n').map(s => s.trim()).filter(Boolean);
-      const texts = Array.from(document.querySelectorAll('.builder-step-text')).map(i => i.value.trim());
-      const mins = Array.from(document.querySelectorAll('.builder-step-min')).map(i => Number(i.value) || 0);
-      const steps = texts.map((text, idx) => ({ text, minutes: mins[idx] || 0 }));
-
-      const categoryMap = {
-        Trending: 'trending',
-        'Quick & Easy': 'quick',
-        Mexican: 'mexican',
-        Italian: 'italian',
-        Greek: 'greek',
-        Chinese: 'chinese',
-      };
-
-      const recipe = {
-        id: 'custom-' + Date.now(),
-        title,
-        cuisine,
-        category: categoryMap[cuisine] || 'quick',
-        time,
-        exclusive: false,
-        isCustom: true,
+      const title = document.getElementById('rTitle').value.trim();
+      const cuisine = document.getElementById('rCuisine').value;
+      const time = Number(document.getElementById('rMins').value) || 15;
+      const ingredients = document.getElementById('rIngs').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const texts = [...document.querySelectorAll('.st')].map(i => i.value.trim());
+      const mins = [...document.querySelectorAll('.sm')].map(i => Number(i.value) || 0);
+      const map = { Trending: 'trending', 'Quick & Easy': 'quick', Mexican: 'mexican', Italian: 'italian', Greek: 'greek', Chinese: 'chinese' };
+      state.custom.unshift({
+        id: 'c-' + Date.now(), title, cuisine, category: map[cuisine] || 'quick', time,
+        exclusive: false, isCustom: true, videoQuery: `${title} recipe`,
         image: 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=900&q=80',
-        ingredients,
-        steps,
-      };
-
-      state.customRecipes.unshift(recipe);
-      localStorage.setItem(STORAGE_KEYS.customRecipes, JSON.stringify(state.customRecipes));
-      closeCreateRecipeModal();
-      e.target.reset();
-      renderRecipes();
+        ingredients, steps: texts.map((text, i) => ({ text, minutes: mins[i] || 0 })),
+      });
+      localStorage.setItem(KEYS.custom, JSON.stringify(state.custom));
+      closeSheet('createSheet'); e.target.reset(); renderDishes();
     }
 
-    // Billing & Signup
-    function setBilling(plan) {
-      state.billing = plan;
-      document.getElementById('monthlyBtn').className = `px-4 py-1.5 rounded-full text-xs font-semibold ${plan === 'monthly' ? 'bg-charcoal text-cream' : 'text-muted'}`;
-      document.getElementById('annualBtn').className = `px-4 py-1.5 rounded-full text-xs font-semibold ${plan === 'annual' ? 'bg-charcoal text-cream' : 'text-muted'}`;
-    }
+    function openMemberSheet() { document.getElementById('memberSheet').classList.remove('hidden'); }
+    function activateTrial(e) { e.preventDefault(); state.member = true; localStorage.setItem(KEYS.member, 'true'); document.getElementById('memberBadge').textContent = 'Member'; closeSheet('memberSheet'); renderDishes(); }
+    function closeSheet(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function openSignupModal(plan) {
-      state.billing = plan;
-      document.getElementById('signupPlanNote').textContent =
-        plan === 'annual' ? 'Annual Kitchen Pass ($72/yr) — 7-day free trial.' : 'Monthly Access ($9/mo) — 7-day free trial.';
-      document.getElementById('signupModal').classList.remove('hidden');
-    }
-
-    function closeSignupModal() {
-      document.getElementById('signupModal').classList.add('hidden');
-    }
-
-    function completeSignup(e) {
-      e.preventDefault();
-      state.isMember = true;
-      localStorage.setItem(STORAGE_KEYS.member, 'true');
-      document.getElementById('authNavBtn').textContent = 'Member Active';
-      closeSignupModal();
-      renderRecipes();
-    }
-
-    // Init
-    if (state.isMember) {
-      document.getElementById('authNavBtn').textContent = 'Member Active';
-    }
-    renderFilterTabs();
-    renderRecipes();
-    renderSevenDayPlan();
-    renderGroceryList();
+    if (state.member) document.getElementById('memberBadge').textContent = 'Member';
+    document.getElementById('servingsSel').value = String(state.servings);
+    renderFilters(); renderDishes(); renderWeek(); renderGroceries();
     lucide.createIcons();
   </script>
 </body>
