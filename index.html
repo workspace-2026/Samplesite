@@ -71,7 +71,7 @@
     <!-- Quick Hero Strip -->
     <section class="bg-parchment border border-rule rounded-3xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Multi-Timer &bull; Aisle Grocery &bull; Backup</span>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Auto-Add &bull; Multi-Timer &bull; Aisle Grocery</span>
         <span id="wakeLockBadge" class="text-[11px] text-muted">Screen lock ready</span>
       </div>
       <h1 class="font-serif text-2xl sm:text-3xl font-semibold leading-tight">
@@ -96,6 +96,7 @@
         <span id="dishCount" class="text-xs text-muted"></span>
       </div>
 
+      <!-- Search Bar + Direct Google Recipe Search -->
       <form onsubmit="submitSearch(event)" class="space-y-2">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -127,6 +128,15 @@
           </button>
         </div>
       </form>
+
+      <!-- Automatic Dish Packs + Live Web Fetch -->
+      <div class="bg-parchment border border-rule rounded-2xl p-3 flex flex-wrap items-center gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sage mr-1">Auto-Add:</span>
+        <button type="button" onclick="autoAddPack('trending2026')" class="h-9 px-3 rounded-full bg-white border border-rule text-xs font-semibold">+ 2026 Hits</button>
+        <button type="button" onclick="autoAddPack('mexican')" class="h-9 px-3 rounded-full bg-white border border-rule text-xs font-semibold">+ Street Classics</button>
+        <button type="button" onclick="importFromMealDb()" class="h-9 px-3 rounded-full bg-terracotta text-cream text-xs font-semibold">Fetch Web Dish</button>
+      </div>
+      <p id="autoAddStatus" class="text-xs text-sage font-medium min-h-[1rem]"></p>
 
       <div id="filterRow" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       <div id="dishList" class="space-y-3.5"></div>
@@ -419,7 +429,7 @@
 
   <script>
     const KEYS = {
-      custom: 'ht_m_custom_v2',
+      custom: 'ht_m_custom_v3',
       chef: 'ht_m_chef_v3',
       personal: 'ht_m_personal_v3',
       servings: 'ht_m_servings_v1',
@@ -574,6 +584,70 @@
       },
     ];
 
+    const AUTO_PACKS = {
+      trending2026: [
+        {
+          id: 'auto-chili-crisp-ramen',
+          title: 'Chili Crisp Beef Ramen',
+          cuisine: 'Trending',
+          category: 'trending',
+          time: 25,
+          exclusive: false,
+          videoQuery: 'chili crisp beef ramen recipe',
+          image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80',
+          ingredients: [
+            { qty: 2, unit: 'packs', name: 'ramen noodles', aisle: 'Pantry & Tortillas' },
+            { qty: 0.75, unit: 'lb', name: 'ground beef', aisle: 'Meat & Eggs' },
+            { qty: 2, unit: 'tbsp', name: 'chili crisp', aisle: 'Pantry & Tortillas' },
+          ],
+          steps: [
+            { text: 'Brown ground beef with chili crisp in a skillet.', minutes: 8 },
+            { text: 'Simmer noodles in broth and toss with beef.', minutes: 5 },
+          ],
+        },
+        {
+          id: 'auto-potato-taco-bowls',
+          title: 'High-Protein Potato Taco Bowls',
+          cuisine: 'Mexican',
+          category: 'mexican',
+          time: 25,
+          exclusive: false,
+          videoQuery: 'potato taco bowls recipe',
+          image: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80',
+          ingredients: [
+            { qty: 1, unit: 'lb', name: 'baby potatoes', aisle: 'Produce' },
+            { qty: 0.5, unit: 'lb', name: 'ground beef', aisle: 'Meat & Eggs' },
+            { qty: 0.5, unit: 'cup', name: 'shredded cheese', aisle: 'Dairy' },
+          ],
+          steps: [
+            { text: 'Crisp diced potatoes in a skillet.', minutes: 12 },
+            { text: 'Add beef and taco seasoning; top with cheese.', minutes: 5 },
+          ],
+        },
+      ],
+      mexican: [
+        {
+          id: 'auto-street-corn-salad',
+          title: 'Esquites Street Corn Cups',
+          cuisine: 'Mexican',
+          category: 'mexican',
+          time: 15,
+          exclusive: false,
+          videoQuery: 'esquites mexican street corn recipe',
+          image: 'https://images.unsplash.com/photo-1615870216519-2f9fa575fa5c?auto=format&fit=crop&w=900&q=80',
+          ingredients: [
+            { qty: 3, unit: 'cups', name: 'corn kernels', aisle: 'Produce' },
+            { qty: 0.5, unit: 'cup', name: 'queso fresco', aisle: 'Dairy' },
+            { qty: 2, unit: 'tbsp', name: 'mayo or crema', aisle: 'Dairy' },
+          ],
+          steps: [
+            { text: 'Char corn in a dry or oiled skillet.', minutes: 7 },
+            { text: 'Stir in crema, lime, and queso fresco.', minutes: 2 },
+          ],
+        },
+      ],
+    };
+
     const DEFAULT_PLAN = [
       { day: 'Monday', dishId: 'classic-hot-dogs' },
       { day: 'Tuesday', dishId: 'steak-tacos-simple' },
@@ -631,6 +705,75 @@
       if (typeof ing === 'string') return ing;
       const qty = ing.qty ? Number((ing.qty * scale).toFixed(2)) : '';
       return `${qty ? qty + ' ' : ''}${ing.unit ? ing.unit + ' ' : ''}${ing.name}`.trim();
+    }
+
+    function autoAddPack(packKey) {
+      const incoming = AUTO_PACKS[packKey] || [];
+      const existingIds = new Set(allDishes().map(d => d.id));
+      const added = incoming.filter(d => !existingIds.has(d.id)).map(d => ({ ...d, isCustom: true }));
+      if (!added.length) {
+        document.getElementById('autoAddStatus').textContent = 'Pack dishes are already in your library.';
+        return;
+      }
+      state.custom = [...added, ...state.custom];
+      localStorage.setItem(KEYS.custom, JSON.stringify(state.custom));
+      fillEmptyPersonalDays(added);
+      document.getElementById('autoAddStatus').textContent = `Added ${added.length} dish${added.length > 1 ? 'es' : ''} automatically.`;
+      renderDishes(); renderWeek(); renderGroceries();
+    }
+
+    function fillEmptyPersonalDays(added) {
+      let i = 0;
+      state.personal = state.personal.map(slot => {
+        if ((slot.leftovers || slot.customTitle) && i < added.length) {
+          return { day: slot.day, dishId: added[i++].id };
+        }
+        return slot;
+      });
+      savePlans();
+    }
+
+    async function importFromMealDb() {
+      const term = (state.q || 'tacos').split(' ')[0];
+      const status = document.getElementById('autoAddStatus');
+      status.textContent = `Fetching "${term}" recipe...`;
+      try {
+        const res = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(term)}`);
+        const data = await res.json();
+        const meal = data?.meals?.[0];
+        if (!meal) { status.textContent = `No web recipe found for "${term}".`; return; }
+
+        const ingredients = [];
+        for (let i = 1; i <= 20; i++) {
+          const name = meal[`strIngredient${i}`]?.trim();
+          const measure = meal[`strMeasure${i}`]?.trim() || '';
+          if (name) ingredients.push({ qty: 1, unit: measure, name, aisle: 'Pantry & Tortillas' });
+        }
+        const rawSteps = (meal.strInstructions || '').split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 4);
+        const dish = {
+          id: `mdb-${meal.idMeal}`,
+          title: meal.strMeal,
+          cuisine: meal.strArea || 'Global',
+          category: (meal.strArea || '').toLowerCase() === 'mexican' ? 'mexican' : 'trending',
+          time: 30,
+          exclusive: false,
+          isCustom: true,
+          videoQuery: `${meal.strMeal} recipe`,
+          image: meal.strMealThumb,
+          ingredients,
+          steps: (rawSteps.length ? rawSteps : ['Prep and cook ingredients until done.']).map((text, idx) => ({ text, minutes: idx === 0 ? 5 : 8 })),
+        };
+        if (!allDishes().some(d => d.id === dish.id)) {
+          state.custom.unshift(dish);
+          localStorage.setItem(KEYS.custom, JSON.stringify(state.custom));
+          status.textContent = `Imported "${dish.title}".`;
+          renderDishes();
+        } else {
+          status.textContent = `"${dish.title}" is already saved.`;
+        }
+      } catch {
+        status.textContent = 'Could not reach recipe feed right now.';
+      }
     }
 
     function renderDishes() {
