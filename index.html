@@ -3,981 +3,1278 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>All Make & Model Parts Search — 3 Stores (Live Background Sync)</title>
+  <title>Hearth &amp; Table — Editorial Cooking Subscription</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            parchment: '#F2ECE3',
+            terracotta: '#C85A32',
+            'terracotta-dark': '#A84724',
+            sage: '#5E6F5E',
+            charcoal: '#1F1D1B',
+            muted: '#6B655E',
+            rule: '#E3DCD2',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    :root {
-      --bg: #0b0f17;
-      --surface: #111827;
-      --surface-2: #182234;
-      --border: #263349;
-      --text: #f3f6fb;
-      --muted: #9aa7bd;
-      --emerald: #10b981;
-      --emerald-bg: rgba(16, 185, 129, 0.14);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.14);
-      --blue: #38bdf8;
-      --red: #f87171;
-      --radius: 12px;
-    }
-
-    * { box-sizing: border-box; }
-
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      padding: 24px 16px 48px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      background-color: #FAF7F2;
+      color: #1F1D1B;
+      font-family: Inter, system-ui, sans-serif;
     }
-
-    .wrap {
-      max-width: 1140px;
-      margin: 0 auto;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-
-    .header-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 700;
-    }
-
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--emerald-bg);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: var(--emerald);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
-      animation: pulse 1.6s infinite ease-in-out;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.82); }
-    }
-
-    .sub {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-top: 16px;
-    }
-
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    input, select {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
-    }
-
-    input:focus, select:focus {
-      outline: 2px solid var(--emerald);
-      outline-offset: 1px;
-      border-color: var(--emerald);
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    button.primary {
-      background: var(--emerald);
-      color: #062118;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    button.secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    button.secondary:hover {
-      border-color: var(--amber);
-    }
-
-    .status {
-      margin-top: 12px;
-      font-size: 0.84rem;
-      color: var(--emerald);
-      min-height: 1.2em;
-    }
-
-    .section-title {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin: 0 0 14px;
-      font-size: 1.1rem;
-    }
-
-    .badge-best {
-      background: var(--emerald-bg);
-      color: var(--emerald);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      margin-left: 6px;
-    }
-
-    .badge-core {
-      background: var(--amber-bg);
-      color: var(--amber);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 780px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 12px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
-      vertical-align: top;
-    }
-
-    th {
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .price-link {
-      display: inline-flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 4px;
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.98rem;
-      padding: 4px 8px;
-      margin: -4px -8px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-    }
-
-    .price-link:hover {
-      color: var(--blue);
-      background: rgba(56, 189, 248, 0.08);
-      border-color: rgba(56, 189, 248, 0.35);
-      text-decoration: underline;
-    }
-
-    .best-cell {
-      background: rgba(16, 185, 129, 0.07);
-    }
-
-    .stock-tag {
-      display: block;
-      font-size: 0.72rem;
-      margin-top: 4px;
-      color: var(--muted);
-    }
-
-    .stock-in { color: var(--emerald); }
-    .stock-low { color: var(--amber); }
-
-    .delta-up { color: var(--red); font-size: 0.72rem; margin-left: 4px; }
-    .delta-down { color: var(--emerald); font-size: 0.72rem; margin-left: 4px; }
-
-    .store-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .store-links a {
-      color: var(--blue);
-      text-decoration: none;
-      font-size: 0.78rem;
-    }
-
-    .store-links a:hover {
-      text-decoration: underline;
-    }
-
-    .quote-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .quote-total {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--emerald);
-    }
+    .recipe-card:hover .recipe-img { transform: scale(1.04); }
+    .recipe-img { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .modal-backdrop { backdrop-filter: blur(4px); }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #D4CBBF; border-radius: 9999px; }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <section class="panel" id="all-makes-lookup" aria-label="All Make and Model Parts Search">
-      <div class="header-row">
-        <h1>Parts Search by Make &amp; Model — 3 Stores</h1>
-        <div class="live-pill" id="live-indicator">
-          <span class="live-dot"></span>
-          <span id="live-sync-text">LIVE DATA SYNCING...</span>
+<body class="antialiased selection:bg-terracotta/20 selection:text-charcoal">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-charcoal text-cream text-xs sm:text-sm py-2.5 px-4 text-center">
+    <span class="opacity-90">2026 Viral Dishes + Timed Step-by-Step Cook Mode —</span>
+    <button onclick="openSignupModal('annual')" class="underline underline-offset-4 font-medium text-amber-200 hover:text-white ml-1">
+      Claim 20% off Annual Membership
+    </button>
+  </div>
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-8 h-8 rounded-full bg-terracotta text-cream flex items-center justify-center font-serif italic text-lg">H</span>
+        <span class="font-serif text-xl sm:text-2xl font-semibold tracking-tight">Hearth &amp; Table</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-muted">
+        <a href="#recipes" class="hover:text-charcoal transition">Recipes</a>
+        <a href="#meal-plan" class="hover:text-charcoal transition">7-Day Planner</a>
+        <a href="#pricing" class="hover:text-charcoal transition">Membership</a>
+        <a href="#faq" class="hover:text-charcoal transition">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button onclick="openCreateRecipeModal()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3 py-2 rounded-full border border-rule bg-white hover:border-charcoal transition">
+          <i data-lucide="plus" class="w-4 h-4 text-terracotta"></i>
+          <span class="hidden sm:inline">Create Recipe</span>
+          <span class="sm:hidden">New</span>
+        </button>
+        <button id="authNavBtn" onclick="openSignupModal('monthly')" class="text-xs sm:text-sm font-medium px-4 py-2 rounded-full bg-terracotta text-cream hover:bg-terracotta-dark transition">
+          Join Free Trial
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-parchment border border-rule text-xs font-medium text-sage">
+          <i data-lucide="flame" class="w-3.5 h-3.5 text-terracotta"></i>
+          Trending Google Dishes &bull; Timed Cook Mode &bull; 7-Day Plans
+        </div>
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.08] tracking-tight">
+          Cook what’s trending, <span class="italic text-terracotta">step by timed step.</span>
+        </h1>
+        <p class="text-base sm:text-lg text-muted leading-relaxed max-w-xl">
+          Explore viral 2026 dishes, global cuisines, and simple everyday meals. Build your own recipes, launch distraction-free Cook Mode with built-in timers, and sync a 7-day grocery list.
+        </p>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="#recipes" class="px-6 py-3.5 rounded-full bg-charcoal text-cream text-sm font-medium hover:bg-terracotta transition">
+            Explore Dishes
+          </a>
+          <button onclick="openCreateRecipeModal()" class="px-6 py-3.5 rounded-full border border-rule bg-white text-sm font-medium hover:border-charcoal transition inline-flex items-center gap-2">
+            <i data-lucide="chef-hat" class="w-4 h-4 text-terracotta"></i>
+            Create Simple Recipe
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 pt-3 text-xs text-muted border-t border-rule/80">
+          <div><strong class="text-charcoal text-sm font-semibold">30+</strong> Tested Dishes</div>
+          <div><strong class="text-charcoal text-sm font-semibold">Built-in</strong> Step Timers</div>
+          <div><strong class="text-charcoal text-sm font-semibold">7-Day</strong> Personal Planner</div>
         </div>
       </div>
-      <p class="sub">Background sync pulls live NHTSA vehicle catalog data and refreshes store pricing &amp; stock every 15s. Tap any price to search that part in the store.</p>
 
-      <form id="vehicle-form">
-        <div class="form-grid">
-          <label>
-            Kind of Car
-            <select id="car-kind">
-              <option value="">All Kinds of Cars</option>
-              <option value="Sedan">Sedan</option>
-              <option value="SUV / Crossover">SUV / Crossover</option>
-              <option value="Pickup Truck">Pickup Truck</option>
-              <option value="Van / Minivan">Van / Minivan</option>
-              <option value="Coupe / Hatchback">Coupe / Hatchback</option>
-              <option value="Wagon / Luxury">Wagon / Luxury</option>
-            </select>
-          </label>
-          <label>
-            Make
-            <select id="car-make">
-              <option value="">Select Make</option>
-            </select>
-          </label>
-          <label>
-            Search Model
-            <input type="search" id="model-search" list="all-models-list" placeholder="Search model (e.g., Compass, F-150)" />
-            <datalist id="all-models-list"></datalist>
-          </label>
-          <label>
-            Model Option
-            <select id="car-model">
-              <option value="">Select Model</option>
-            </select>
-          </label>
-          <label>
-            Year
-            <input type="number" id="car-year" min="1950" max="2027" placeholder="e.g., 2018" />
-          </label>
-          <label>
-            Part Filter
-            <select id="part-filter">
-              <option value="all">All Parts (29)</option>
-              <option value="battery">AGM / Car Battery</option>
-              <option value="battery_terminal">Battery Terminal Connector</option>
-              <option value="alternator">Alternator</option>
-              <option value="starter">Starter Motor</option>
-              <option value="relay">Automotive Relay Switch</option>
-              <option value="fuses">Blade Fuse Assortment</option>
-              <option value="headlight_bulb">Headlight Bulb</option>
-              <option value="brake_bulb">Brake &amp; Tail Light Bulb</option>
-              <option value="ignition_coil">Ignition Coil</option>
-              <option value="o2_sensor">Oxygen Sensor (O2)</option>
-              <option value="fuel_pump">Fuel Pump Module</option>
-              <option value="belt">Serpentine Belt</option>
-              <option value="belt_tensioner">Belt Tensioner</option>
-              <option value="waterpump">Engine Water Pump</option>
-              <option value="thermostat">Thermostat &amp; Housing</option>
-              <option value="radiator">Radiator</option>
-              <option value="radiator_fan">Radiator Cooling Fan</option>
-              <option value="brakes">Front Brake Pads Set</option>
-              <option value="rotor">Front Brake Rotor</option>
-              <option value="control_arm">Suspension Control Arm</option>
-              <option value="wheel_bearing">Wheel Bearing Hub</option>
-              <option value="tie_rod">Outer Tie Rod End</option>
-              <option value="strut">Strut Assembly</option>
-              <option value="wipers">Wiper Blades</option>
-              <option value="oil">Synthetic Oil (5 Qt)</option>
-              <option value="oil_filter">Engine Oil Filter</option>
-              <option value="spark">Spark Plugs</option>
-              <option value="engine_air">Engine Air Filter</option>
-              <option value="cabin_air">Cabin Air Filter</option>
-            </select>
-          </label>
+      <div class="lg:col-span-6">
+        <div class="relative rounded-3xl overflow-hidden border border-rule shadow-xl bg-parchment aspect-[4/3]">
+          <img
+            src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1400&q=80"
+            alt="Warm rustic bowls and dishes on a wooden table"
+            class="w-full h-full object-cover"
+          />
+          <div class="absolute bottom-4 left-4 right-4 bg-cream/95 backdrop-blur border border-rule rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider font-semibold text-terracotta">Trending on Google</p>
+              <p class="font-serif text-lg font-semibold">Dirty Spaghetti &amp; Garlic Crunch</p>
+              <p class="text-xs text-muted">20 min &bull; 6 ingredients &bull; Timed Cook Mode</p>
+            </div>
+            <button onclick="openCookMode('dirty-spaghetti')" class="shrink-0 px-4 py-2.5 rounded-full bg-terracotta text-cream text-xs font-semibold hover:bg-terracotta-dark transition flex items-center gap-1.5">
+              <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+              Cook Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recipe Catalog Section -->
+  <section id="recipes" class="py-16 lg:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div>
+          <p class="text-xs uppercase tracking-widest font-semibold text-terracotta mb-2">Recipe Library</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold">Popular Dishes &amp; Cuisines</h2>
         </div>
 
-        <div class="actions">
-          <button type="submit" class="primary">Sync Live Prices Now</button>
-          <button type="button" class="secondary" id="copy-quote-btn">Copy Quote</button>
-          <button type="button" class="secondary" id="reset-btn">Clear</button>
+        <!-- Search Bar -->
+        <div class="relative w-full md:w-96">
+          <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="recipeSearchInput"
+            type="text"
+            oninput="handleSearchInput(this.value)"
+            placeholder="Search dishes, ingredients, cuisines..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-full bg-white border border-rule text-sm focus:outline-none focus:border-terracotta"
+          />
+          <button
+            id="clearSearchBtn"
+            onclick="clearSearch()"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-charcoal"
+            aria-label="Clear search"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
-        <div class="status" id="status-msg" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div id="filterTabs" class="flex flex-wrap items-center gap-2 mb-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-muted mb-6">
+        <span id="resultCount">Showing dishes</span>
+        <button onclick="openCreateRecipeModal()" class="text-terracotta font-semibold hover:underline inline-flex items-center gap-1">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add your own simple recipe
+        </button>
+      </div>
+
+      <!-- Recipe Grid -->
+      <div id="recipeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyRecipesState" class="hidden text-center py-16 bg-parchment/60 border border-rule rounded-3xl mt-4">
+        <p class="font-serif text-2xl font-semibold mb-2">No dishes matched your search</p>
+        <p class="text-sm text-muted mb-5">Try another ingredient or create your own simple recipe.</p>
+        <div class="flex items-center justify-center gap-3">
+          <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-charcoal text-cream text-sm font-medium">
+            Reset Filters
+          </button>
+          <button onclick="openCreateRecipeModal()" class="px-5 py-2.5 rounded-full border border-rule bg-white text-sm font-medium">
+            Create Recipe
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7-Day Meal Planner & Smart Grocery List -->
+  <section id="meal-plan" class="py-16 lg:py-20 bg-parchment/70 border-y border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div>
+          <p class="text-xs uppercase tracking-widest font-semibold text-sage mb-2">Weekly Planning</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold">Editable 7-Day Meal Plan</h2>
+        </div>
+
+        <!-- Plan Switcher -->
+        <div class="inline-flex p-1 rounded-full bg-white border border-rule self-start">
+          <button id="tabChefPlan" onclick="switchPlanMode('chef')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-charcoal text-cream transition">
+            Chef's Weekly Plan
+          </button>
+          <button id="tabPersonalPlan" onclick="switchPlanMode('personal')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-muted hover:text-charcoal transition">
+            My Personal Plan
+          </button>
+        </div>
+      </div>
+
+      <!-- Personal Builder Bar -->
+      <div id="personalBuilderBar" class="hidden bg-white border border-rule rounded-2xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-4 text-sm">
+          <label class="flex items-center gap-2">
+            <span class="text-muted">Servings:</span>
+            <select id="personalServings" onchange="updatePersonalSettings()" class="border border-rule rounded-lg px-2.5 py-1.5 bg-cream font-medium">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="6">6</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-2">
+            <span class="text-muted">Style:</span>
+            <select id="personalStyle" class="border border-rule rounded-lg px-2.5 py-1.5 bg-cream font-medium">
+              <option value="all">Balanced</option>
+              <option value="trending">Trending</option>
+              <option value="quick">Quick &amp; Easy</option>
+              <option value="vegetarian">Vegetarian</option>
+            </select>
+          </label>
+          <button onclick="buildPersonalWeek()" class="px-4 py-2 rounded-full bg-terracotta text-cream text-xs font-semibold hover:bg-terracotta-dark transition">
+            Auto-Build 7 Days
+          </button>
+          <button onclick="copyChefToPersonal()" class="px-3.5 py-2 rounded-full border border-rule text-xs font-medium hover:border-charcoal transition">
+            Copy Chef's Plan
+          </button>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-muted">
+          <span id="planSummaryText">7 meals &bull; ~185 min total</span>
+          <button onclick="resetActivePlan()" class="text-terracotta font-semibold hover:underline">Reset</button>
+        </div>
+      </div>
+
+      <!-- 7-Day Grid -->
+      <div id="sevenDayGrid" class="grid sm:grid-cols-2 lg:grid-cols-7 gap-3.5 mb-10">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Smart Grocery List -->
+      <div class="bg-white border border-rule rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-rule mb-6">
+          <div>
+            <h3 class="font-serif text-2xl font-semibold">Smart Grocery List</h3>
+            <p id="grocerySubtitle" class="text-xs text-muted mt-1">Synced with your active 7-day meal plan</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button onclick="copyGroceryList()" class="px-4 py-2 rounded-full border border-rule text-xs font-semibold hover:border-charcoal transition inline-flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy List
+            </button>
+            <button onclick="clearCheckedGroceries()" class="px-4 py-2 rounded-full bg-parchment text-xs font-semibold hover:bg-rule/60 transition">
+              Clear Checks
+            </button>
+          </div>
+        </div>
+        <div id="groceryListContainer" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-sm">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="py-16 lg:py-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <p class="text-xs uppercase tracking-widest font-semibold text-terracotta mb-2">Membership</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold mb-3">Simple, transparent plans</h2>
+        <div class="inline-flex items-center gap-2 p-1 rounded-full bg-parchment border border-rule mt-3">
+          <button id="monthlyBtn" onclick="setBilling('monthly')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-charcoal text-cream">Monthly</button>
+          <button id="annualBtn" onclick="setBilling('annual')" class="px-4 py-1.5 rounded-full text-xs font-semibold text-muted">Annual (Save 20%)</button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white border border-rule rounded-3xl p-7 flex flex-col justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-wider font-semibold text-muted">Home Cook</p>
+            <h3 class="font-serif text-2xl font-semibold mt-1">Monthly Access</h3>
+            <p id="monthlyPriceDisplay" class="font-serif text-4xl font-bold mt-4">$9<span class="text-sm font-sans font-normal text-muted">/month</span></p>
+            <ul class="mt-6 space-y-2.5 text-sm text-muted">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-sage"></i> Full library + Trending 2026 dishes</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-sage"></i> Timed Step-by-Step Cook Mode</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-sage"></i> Custom recipes &amp; 7-day grocery sync</li>
+            </ul>
+          </div>
+          <button onclick="openSignupModal('monthly')" class="mt-8 w-full py-3 rounded-full border border-charcoal text-sm font-semibold hover:bg-charcoal hover:text-cream transition">
+            Start 7-Day Free Trial
+          </button>
+        </div>
+
+        <div class="bg-charcoal text-cream rounded-3xl p-7 flex flex-col justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-wider font-semibold text-amber-300">Best Value</p>
+            <h3 class="font-serif text-2xl font-semibold mt-1">Annual Kitchen Pass</h3>
+            <p id="annualPriceDisplay" class="font-serif text-4xl font-bold mt-4">$72<span class="text-sm font-sans font-normal text-cream/70">/year</span></p>
+            <ul class="mt-6 space-y-2.5 text-sm text-cream/85">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-300"></i> Everything in Monthly Access</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-300"></i> Chef's &amp; Personal 7-day meal archives</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-300"></i> Priority seasonal recipe drops</li>
+            </ul>
+          </div>
+          <button onclick="openSignupModal('annual')" class="mt-8 w-full py-3 rounded-full bg-terracotta text-cream text-sm font-semibold hover:bg-terracotta-dark transition">
+            Start Annual Trial
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-16 border-t border-rule bg-parchment/50">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="font-serif text-3xl font-semibold text-center mb-8">Frequently Asked Questions</h2>
+      <div class="space-y-3">
+        <details class="bg-white border border-rule rounded-2xl p-5" open>
+          <summary class="font-semibold text-sm cursor-pointer">How does Step-by-Step Cook Mode with timers work?</summary>
+          <p class="text-sm text-muted mt-2">Open any dish, click <strong>Start Cook Mode</strong>, and each step with a timer gives you Start, Pause, and Reset controls plus a soft chime when finished. A floating timer pill stays visible while you browse other steps.</p>
+        </details>
+        <details class="bg-white border border-rule rounded-2xl p-5">
+          <summary class="font-semibold text-sm cursor-pointer">Are my custom recipes and 7-day plans saved?</summary>
+          <p class="text-sm text-muted mt-2">Yes—custom recipes, Chef's &amp; Personal 7-day plans, and grocery checkboxes are saved locally in your browser via <code>localStorage</code>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-10 border-t border-rule text-center text-xs text-muted">
+    <p class="font-serif text-base text-charcoal mb-1">Hearth &amp; Table</p>
+    <p>Editorial cooking subscription demo &bull; Built with HTML, Tailwind CSS &amp; Vanilla JS</p>
+  </footer>
+
+  <!-- Recipe Detail Modal -->
+  <div id="recipeModal" class="hidden fixed inset-0 z-50 bg-charcoal/60 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-cream border border-rule rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scroll p-6 sm:p-8 relative">
+      <button onclick="closeRecipeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white border border-rule flex items-center justify-center hover:border-charcoal">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div id="recipeModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Step-by-Step Cook Mode Modal -->
+  <div id="cookModeModal" class="hidden fixed inset-0 z-50 bg-charcoal/85 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-cream border border-rule rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto custom-scroll p-6 sm:p-8 relative">
+      <div class="flex items-center justify-between gap-4 pb-4 border-b border-rule mb-6">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider font-semibold text-terracotta">Cook Mode</p>
+          <h3 id="cookModeTitle" class="font-serif text-2xl font-semibold"></h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleCookIngredients()" class="px-3.5 py-2 rounded-full border border-rule bg-white text-xs font-semibold hover:border-charcoal">
+            Ingredients
+          </button>
+          <button onclick="closeCookMode()" class="w-9 h-9 rounded-full bg-white border border-rule flex items-center justify-center hover:border-charcoal">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="cookIngredientsDrawer" class="hidden bg-parchment border border-rule rounded-2xl p-4 mb-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-sage mb-2">Ingredients Checklist</p>
+        <ul id="cookIngredientsList" class="grid sm:grid-cols-2 gap-1.5 text-sm"></ul>
+      </div>
+
+      <div class="mb-5">
+        <div class="flex justify-between text-xs text-muted mb-1.5">
+          <span id="cookStepLabel">Step 1 of 1</span>
+          <span id="cookProgressPct">0%</span>
+        </div>
+        <div class="h-2 rounded-full bg-rule overflow-hidden">
+          <div id="cookProgressBar" class="h-full bg-terracotta transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-rule rounded-2xl p-6 mb-6">
+        <p id="cookStepText" class="font-serif text-xl sm:text-2xl leading-relaxed text-charcoal mb-5"></p>
+
+        <div id="cookTimerBox" class="bg-parchment border border-rule rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <i data-lucide="timer" class="w-5 h-5 text-terracotta"></i>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-muted font-semibold">Step Timer</p>
+              <p id="cookTimerDisplay" class="font-mono text-2xl font-bold text-charcoal">00:00</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="timerToggleBtn" onclick="toggleTimer()" class="px-4 py-2 rounded-full bg-terracotta text-cream text-xs font-semibold hover:bg-terracotta-dark">
+              Start
+            </button>
+            <button onclick="resetTimer()" class="px-3.5 py-2 rounded-full border border-rule bg-white text-xs font-semibold hover:border-charcoal">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button id="prevStepBtn" onclick="changeCookStep(-1)" class="px-5 py-2.5 rounded-full border border-rule bg-white text-sm font-semibold hover:border-charcoal disabled:opacity-40">
+          Previous
+        </button>
+        <button id="nextStepBtn" onclick="changeCookStep(1)" class="px-6 py-2.5 rounded-full bg-charcoal text-cream text-sm font-semibold hover:bg-terracotta transition">
+          Next Step
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Mini Timer Pill -->
+  <button id="floatingTimerPill" onclick="reopenCookMode()" class="hidden fixed bottom-5 right-5 z-40 bg-charcoal text-cream px-4 py-2.5 rounded-full shadow-xl border border-white/15 flex items-center gap-2.5 text-xs font-semibold">
+    <span class="w-2 h-2 rounded-full bg-terracotta animate-pulse"></span>
+    <span id="floatingTimerText">00:00</span>
+    <span class="text-cream/70">Cook Mode</span>
+  </button>
+
+  <!-- Edit 7-Day Slot Modal -->
+  <div id="editSlotModal" class="hidden fixed inset-0 z-50 bg-charcoal/60 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-cream border border-rule rounded-3xl max-w-lg w-full p-6 relative">
+      <button onclick="closeEditSlotModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white border border-rule flex items-center justify-center">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <h3 id="editSlotTitle" class="font-serif text-2xl font-semibold mb-4">Edit Meal</h3>
+      <input id="slotSearchInput" type="text" oninput="renderSlotRecipeOptions()" placeholder="Filter recipes..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-rule text-sm mb-3" />
+      <div id="slotRecipeList" class="max-h-52 overflow-y-auto custom-scroll space-y-1.5 mb-4"></div>
+      <div class="border-t border-rule pt-4 space-y-2.5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-muted">Or Custom Meal</p>
+        <input id="customSlotTitle" type="text" placeholder="e.g. Leftover Tacos or Avocado Toast" class="w-full px-3.5 py-2 rounded-xl bg-white border border-rule text-sm" />
+        <div class="flex gap-2">
+          <input id="customSlotMinutes" type="number" min="0" max="240" placeholder="Mins" class="w-24 px-3 py-2 rounded-xl bg-white border border-rule text-sm" />
+          <button onclick="saveCustomSlot()" class="flex-1 py-2 rounded-full bg-terracotta text-cream text-sm font-semibold hover:bg-terracotta-dark">
+            Save Custom Meal
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Simple Recipe Modal -->
+  <div id="createRecipeModal" class="hidden fixed inset-0 z-50 bg-charcoal/60 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-cream border border-rule rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto custom-scroll p-6 sm:p-7 relative">
+      <button onclick="closeCreateRecipeModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white border border-rule flex items-center justify-center">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <h3 class="font-serif text-2xl font-semibold mb-1">Create a Simple Recipe</h3>
+      <p class="text-xs text-muted mb-5">Add optional per-step timers so you can cook it step by step.</p>
+      <form onsubmit="submitCustomRecipe(event)" class="space-y-4">
+        <input id="newRecipeTitle" required type="text" placeholder="Dish name (e.g. Crispy Garlic Egg Toast)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rule text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <select id="newRecipeCuisine" class="px-3.5 py-2.5 rounded-xl bg-white border border-rule text-sm">
+            <option value="Quick & Easy">Quick &amp; Easy</option>
+            <option value="Trending">Trending</option>
+            <option value="Mexican">Mexican</option>
+            <option value="Italian">Italian</option>
+            <option value="Greek">Greek</option>
+            <option value="Chinese">Chinese</option>
+          </select>
+          <input id="newRecipeTime" type="number" min="1" value="15" placeholder="Total mins" class="px-3.5 py-2.5 rounded-xl bg-white border border-rule text-sm" />
+        </div>
+        <textarea id="newRecipeIngredients" required rows="3" placeholder="Ingredients (one per line, e.g. 2 eggs&#10;2 slices sourdough)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rule text-sm"></textarea>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">Steps &amp; Timers (minutes)</span>
+            <button type="button" onclick="addBuilderStepRow()" class="text-xs font-semibold text-terracotta hover:underline">+ Add Step</button>
+          </div>
+          <div id="builderStepsContainer" class="space-y-2"></div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-charcoal text-cream text-sm font-semibold hover:bg-terracotta transition">
+          Save to My Recipes
+        </button>
       </form>
-    </section>
+    </div>
+  </div>
 
-    <section class="panel" aria-label="Store Comparison Results">
-      <div class="section-title">
-        <h2 id="results-heading" style="margin:0;font-size:1.1rem;">All Vehicles — 3-Store Part Search</h2>
-        <span class="badge-core" id="feed-timestamp">Background Feed: Initializing...</span>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>AutoZone</th>
-              <th>O'Reilly Auto Parts</th>
-              <th>Advance Auto Parts</th>
-              <th>Open Search in Store</th>
-            </tr>
-          </thead>
-          <tbody id="comparison-body"></tbody>
-        </table>
-      </div>
-
-      <div class="quote-bar">
-        <div class="quote-total" id="best-total-display">Lowest Combined Subtotal (Shown Items): $0.00</div>
-        <div style="font-size:0.8rem;color:var(--muted);">Live background feed updates prices &amp; stock automatically; tap any price to verify on store site.</div>
-      </div>
-    </section>
+  <!-- Signup Modal -->
+  <div id="signupModal" class="hidden fixed inset-0 z-50 bg-charcoal/60 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-cream border border-rule rounded-3xl max-w-md w-full p-6 sm:p-7 relative">
+      <button onclick="closeSignupModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white border border-rule flex items-center justify-center">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <p class="text-xs uppercase tracking-wider font-semibold text-terracotta">7-Day Free Trial</p>
+      <h3 class="font-serif text-2xl font-semibold mt-1 mb-2">Join Hearth &amp; Table</h3>
+      <p id="signupPlanNote" class="text-sm text-muted mb-5">Cancel anytime before your trial ends.</p>
+      <form onsubmit="completeSignup(event)" class="space-y-3">
+        <input id="signupEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rule text-sm" />
+        <button type="submit" class="w-full py-3 rounded-full bg-terracotta text-cream text-sm font-semibold hover:bg-terracotta-dark">
+          Unlock Member Dishes
+        </button>
+      </form>
+    </div>
   </div>
 
   <script>
-    (function () {
-      const memoryFallback = {};
-      function safeGet(key) {
-        try { return localStorage.getItem(key); } catch (e) { return memoryFallback[key] || null; }
+    const STORAGE_KEYS = {
+      customRecipes: 'ht_custom_recipes_v1',
+      chefPlan: 'ht_chef_plan_v1',
+      personalPlan: 'ht_personal_plan_v1',
+      personalServings: 'ht_personal_servings_v1',
+      checkedGroceries: 'ht_checked_groceries_v1',
+      member: 'ht_member_v1',
+    };
+
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    const BASE_RECIPES = [
+      {
+        id: 'dirty-spaghetti',
+        title: 'Dirty Spaghetti & Garlic Crunch',
+        cuisine: 'Trending',
+        category: 'trending',
+        time: 20,
+        exclusive: false,
+        image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['12 oz spaghetti', '4 tbsp butter', '5 cloves garlic, minced', '1/2 cup grated parmesan', '1 tsp chili crisp', 'Fresh parsley'],
+        steps: [
+          { text: 'Boil salted water and cook spaghetti until al dente. Reserve 1/2 cup pasta water.', minutes: 9 },
+          { text: 'Melt butter with garlic and chili crisp over medium-low heat until fragrant.', minutes: 3 },
+          { text: 'Toss pasta, splash of pasta water, and parmesan until glossy; top with parsley.', minutes: 2 },
+        ],
+      },
+      {
+        id: 'beef-broth-bowl',
+        title: 'Crispy Rice Beef Broth Bowl',
+        cuisine: 'Trending',
+        category: 'trending',
+        time: 25,
+        exclusive: true,
+        image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['2 cups cooked jasmine rice', '3 cups rich beef broth', '8 oz ground beef', '1 tbsp soy sauce', '2 green onions', '1 soft-boiled egg'],
+        steps: [
+          { text: 'Crisp cooked rice in a skillet with oil until golden at the edges.', minutes: 6 },
+          { text: 'Brown ground beef with soy sauce, then simmer beef broth in a separate pot.', minutes: 8 },
+          { text: 'Ladle hot broth over crispy rice, top with beef, egg, and scallions.', minutes: 2 },
+        ],
+      },
+      {
+        id: 'honey-garlic-chicken',
+        title: 'Sheet-Pan Honey Garlic Chicken',
+        cuisine: 'Quick & Easy',
+        category: 'quick',
+        time: 28,
+        exclusive: false,
+        image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['1.5 lb chicken thighs', '3 tbsp honey', '3 cloves garlic', '2 tbsp soy sauce', '1 lb broccoli florets'],
+        steps: [
+          { text: 'Whisk honey, garlic, and soy sauce; toss with chicken and broccoli on a sheet pan.', minutes: 4 },
+          { text: 'Roast at 425°F (220°C) until chicken is cooked through and caramelized.', minutes: 22 },
+        ],
+      },
+      {
+        id: 'street-tacos-al-pastor',
+        title: 'Skillet Pineapple Pork Tacos',
+        cuisine: 'Mexican',
+        category: 'mexican',
+        time: 25,
+        exclusive: false,
+        image: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['1 lb pork tenderloin, diced', '8 corn tortillas', '1/2 cup pineapple chunks', '1/2 white onion', 'Cilantro & lime'],
+        steps: [
+          { text: 'Sear diced pork with cumin and chili powder in a hot skillet.', minutes: 10 },
+          { text: 'Char pineapple and warm tortillas; assemble with onion, cilantro, and lime.', minutes: 4 },
+        ],
+      },
+      {
+        id: 'lemon-herb-pasta',
+        title: '15-Min Lemon Ricotta Pasta',
+        cuisine: 'Italian',
+        category: 'italian',
+        time: 15,
+        exclusive: false,
+        image: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['12 oz rigatoni', '3/4 cup whole-milk ricotta', 'Zest & juice of 1 lemon', '1/3 cup parmesan', 'Black pepper'],
+        steps: [
+          { text: 'Cook rigatoni in salted water until al dente.', minutes: 10 },
+          { text: 'Stir ricotta, lemon zest, juice, and pasta water into a silky sauce; toss.', minutes: 3 },
+        ],
+      },
+      {
+        id: 'greek-lemon-potatoes',
+        title: 'Greek Lemon Garlic Bowls',
+        cuisine: 'Greek',
+        category: 'greek',
+        time: 30,
+        exclusive: true,
+        image: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['1 lb baby potatoes', '1/2 cup feta cheese', '1 cup cucumber & tomato', '2 tbsp olive oil', 'Dried oregano'],
+        steps: [
+          { text: 'Roast halved potatoes with olive oil and oregano.', minutes: 22 },
+          { text: 'Top with cucumber, tomato, and crumbled feta.', minutes: 3 },
+        ],
+      },
+      {
+        id: 'chili-garlic-noodles',
+        title: 'Sichuan Chili Garlic Noodles',
+        cuisine: 'Chinese',
+        category: 'chinese',
+        time: 18,
+        exclusive: false,
+        image: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['10 oz wheat noodles', '2 tbsp chili oil', '1 tbsp black vinegar', '1 tbsp soy sauce', 'Green onions'],
+        steps: [
+          { text: 'Boil noodles until tender and drain.', minutes: 6 },
+          { text: 'Pour hot chili oil over garlic and scallions, then toss with noodles and vinegar.', minutes: 3 },
+        ],
+      },
+      {
+        id: 'dumpling-lasagna',
+        title: 'Viral Dumpling Lasagna Bake',
+        cuisine: 'Trending',
+        category: 'trending',
+        time: 35,
+        exclusive: true,
+        image: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=900&q=80',
+        ingredients: ['16 frozen dumplings', '1.5 cups marinara', '1 cup mozzarella', '1/4 cup heavy cream', 'Basil'],
+        steps: [
+          { text: 'Layer dumplings in a baking dish with marinara, cream, and mozzarella.', minutes: 5 },
+          { text: 'Bake covered at 400°F until bubbly and golden.', minutes: 25 },
+        ],
+      },
+    ];
+
+    const DEFAULT_CHEF_PLAN = [
+      { day: 'Monday', recipeId: 'honey-garlic-chicken' },
+      { day: 'Tuesday', recipeId: 'dirty-spaghetti' },
+      { day: 'Wednesday', recipeId: 'street-tacos-al-pastor' },
+      { day: 'Thursday', recipeId: 'lemon-herb-pasta' },
+      { day: 'Friday', recipeId: 'chili-garlic-noodles' },
+      { day: 'Saturday', recipeId: 'beef-broth-bowl' },
+      { day: 'Sunday', recipeId: 'greek-lemon-potatoes' },
+    ];
+
+    let state = {
+      activeCategory: 'all',
+      searchQuery: '',
+      planMode: 'chef',
+      billing: 'monthly',
+      editingDayIndex: null,
+      activeRecipeId: null,
+      cookRecipeId: null,
+      cookStepIndex: 0,
+      timerSeconds: 0,
+      timerRunning: false,
+      timerInterval: null,
+      customRecipes: loadJson(STORAGE_KEYS.customRecipes, []),
+      chefPlan: loadJson(STORAGE_KEYS.chefPlan, DEFAULT_CHEF_PLAN),
+      personalPlan: loadJson(STORAGE_KEYS.personalPlan, DEFAULT_CHEF_PLAN.map(d => ({ ...d }))),
+      personalServings: Number(localStorage.getItem(STORAGE_KEYS.personalServings) || 2),
+      checkedGroceries: loadJson(STORAGE_KEYS.checkedGroceries, []),
+      isMember: localStorage.getItem(STORAGE_KEYS.member) === 'true',
+    };
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
       }
-      function safeSet(key, val) {
-        try { localStorage.setItem(key, val); } catch (e) { memoryFallback[key] = val; }
+    }
+
+    function allRecipes() {
+      return [...state.customRecipes, ...BASE_RECIPES];
+    }
+
+    function getRecipeById(id) {
+      return allRecipes().find(r => r.id === id) || null;
+    }
+
+    // Filter Tabs
+    const CATEGORIES = [
+      { id: 'all', label: 'All Dishes' },
+      { id: 'trending', label: 'Trending on Google' },
+      { id: 'quick', label: 'Quick & Easy' },
+      { id: 'mexican', label: 'Mexican' },
+      { id: 'italian', label: 'Italian' },
+      { id: 'greek', label: 'Greek' },
+      { id: 'chinese', label: 'Chinese' },
+      { id: 'mine', label: 'My Recipes' },
+    ];
+
+    function renderFilterTabs() {
+      const container = document.getElementById('filterTabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.activeCategory === cat.id;
+        return `
+          <button
+            onclick="setCategory('${cat.id}')"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition ${
+              active
+                ? 'bg-charcoal text-cream border-charcoal'
+                : 'bg-white text-muted border-rule hover:border-charcoal hover:text-charcoal'
+            }"
+          >${cat.label}</button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      state.activeCategory = cat;
+      renderFilterTabs();
+      renderRecipes();
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
+      renderRecipes();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('recipeSearchInput');
+      input.value = '';
+      handleSearchInput('');
+    }
+
+    function resetFilters() {
+      state.activeCategory = 'all';
+      clearSearch();
+      renderFilterTabs();
+      renderRecipes();
+    }
+
+    function renderRecipes() {
+      const q = state.searchQuery;
+      const list = allRecipes().filter(r => {
+        const matchesCat =
+          state.activeCategory === 'all' ||
+          (state.activeCategory === 'mine' && r.isCustom) ||
+          r.category === state.activeCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        const hay = `${r.title} ${r.cuisine} ${r.ingredients.join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const grid = document.getElementById('recipeGrid');
+      const empty = document.getElementById('emptyRecipesState');
+      document.getElementById('resultCount').textContent = `Showing ${list.length} dish${list.length === 1 ? '' : 'es'}`;
+
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(r => {
+        const locked = r.exclusive && !state.isMember;
+        return `
+          <article class="recipe-card bg-white border border-rule rounded-3xl overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative aspect-[16/10] bg-parchment overflow-hidden">
+                <img src="${r.image}" alt="${r.title}" class="recipe-img w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80'" />
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-cream/95 text-[11px] font-semibold text-charcoal border border-rule">
+                  ${r.isCustom ? 'My Recipe' : r.cuisine}
+                </span>
+                ${locked ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-charcoal/90 text-amber-200 text-[11px] font-semibold">Member</span>` : ''}
+              </div>
+              <div class="p-5">
+                <h3 class="font-serif text-xl font-semibold leading-snug">${r.title}</h3>
+                <p class="text-xs text-muted mt-1.5">${r.time} min &bull; ${r.ingredients.length} ingredients &bull; ${r.steps.length} timed steps</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 flex items-center gap-2">
+              <button onclick="openRecipeModal('${r.id}')" class="flex-1 py-2.5 rounded-full bg-parchment hover:bg-rule/70 text-xs font-semibold transition">
+                View Recipe
+              </button>
+              <button onclick="openCookMode('${r.id}')" class="px-4 py-2.5 rounded-full bg-terracotta text-cream hover:bg-terracotta-dark text-xs font-semibold transition inline-flex items-center gap-1">
+                <i data-lucide="timer" class="w-3.5 h-3.5"></i> Cook
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // Recipe Modal
+    function openRecipeModal(id) {
+      const r = getRecipeById(id);
+      if (!r) return;
+      if (r.exclusive && !state.isMember) {
+        openSignupModal('monthly');
+        return;
+      }
+      state.activeRecipeId = id;
+      document.getElementById('recipeModalContent').innerHTML = `
+        <img src="${r.image}" alt="${r.title}" class="w-full h-56 object-cover rounded-2xl mb-5" />
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-terracotta">${r.cuisine}</span>
+            <h3 class="font-serif text-3xl font-semibold">${r.title}</h3>
+          </div>
+          <button onclick="closeRecipeModal(); openCookMode('${r.id}')" class="px-5 py-2.5 rounded-full bg-terracotta text-cream text-sm font-semibold hover:bg-terracotta-dark inline-flex items-center gap-2">
+            <i data-lucide="timer" class="w-4 h-4"></i> Start Cook Mode
+          </button>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-6 pt-4 border-t border-rule">
+          <div>
+            <h4 class="font-semibold text-sm uppercase tracking-wider text-muted mb-2.5">Ingredients</h4>
+            <ul class="space-y-1.5 text-sm">
+              ${r.ingredients.map(i => `<li class="flex items-start gap-2"><span class="text-terracotta">&bull;</span>${i}</li>`).join('')}
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold text-sm uppercase tracking-wider text-muted mb-2.5">Steps</h4>
+            <ol class="space-y-2.5 text-sm">
+              ${r.steps.map((s, idx) => `
+                <li class="bg-white border border-rule rounded-xl p-3">
+                  <strong class="text-charcoal">Step ${idx + 1}:</strong> ${s.text}
+                  ${s.minutes ? `<span class="block text-xs text-terracotta font-semibold mt-1">Timer: ${s.minutes} min</span>` : ''}
+                </li>
+              `).join('')}
+            </ol>
+          </div>
+        </div>
+      `;
+      document.getElementById('recipeModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeRecipeModal() {
+      document.getElementById('recipeModal').classList.add('hidden');
+    }
+
+    // Step-by-Step Cook Mode & Timer
+    function openCookMode(id) {
+      const r = getRecipeById(id);
+      if (!r) return;
+      if (r.exclusive && !state.isMember) {
+        openSignupModal('monthly');
+        return;
+      }
+      state.cookRecipeId = id;
+      state.cookStepIndex = 0;
+      document.getElementById('cookModeTitle').textContent = r.title;
+      document.getElementById('cookIngredientsList').innerHTML = r.ingredients
+        .map(ing => `<label class="flex items-center gap-2"><input type="checkbox" class="accent-terracotta" /><span>${ing}</span></label>`)
+        .join('');
+      document.getElementById('cookIngredientsDrawer').classList.add('hidden');
+      document.getElementById('cookModeModal').classList.remove('hidden');
+      document.getElementById('floatingTimerPill').classList.add('hidden');
+      loadStepTimer();
+      renderCookStep();
+      lucide.createIcons();
+    }
+
+    function reopenCookMode() {
+      if (!state.cookRecipeId) return;
+      document.getElementById('cookModeModal').classList.remove('hidden');
+      document.getElementById('floatingTimerPill').classList.add('hidden');
+    }
+
+    function closeCookMode() {
+      document.getElementById('cookModeModal').classList.add('hidden');
+      if (state.timerRunning || state.timerSeconds > 0) {
+        document.getElementById('floatingTimerPill').classList.remove('hidden');
+      }
+    }
+
+    function toggleCookIngredients() {
+      document.getElementById('cookIngredientsDrawer').classList.toggle('hidden');
+    }
+
+    function loadStepTimer() {
+      stopTimerInterval();
+      state.timerRunning = false;
+      const r = getRecipeById(state.cookRecipeId);
+      const step = r?.steps[state.cookStepIndex];
+      state.timerSeconds = (step?.minutes || 0) * 60;
+      updateTimerDisplay();
+    }
+
+    function renderCookStep() {
+      const r = getRecipeById(state.cookRecipeId);
+      if (!r) return;
+      const total = r.steps.length;
+      const step = r.steps[state.cookStepIndex];
+      const pct = Math.round(((state.cookStepIndex + 1) / total) * 100);
+      document.getElementById('cookStepLabel').textContent = `Step ${state.cookStepIndex + 1} of ${total}`;
+      document.getElementById('cookProgressPct').textContent = `${pct}%`;
+      document.getElementById('cookProgressBar').style.width = `${pct}%`;
+      document.getElementById('cookStepText').textContent = step.text;
+      document.getElementById('prevStepBtn').disabled = state.cookStepIndex === 0;
+      document.getElementById('nextStepBtn').textContent = state.cookStepIndex === total - 1 ? 'Finish Cooking' : 'Next Step';
+    }
+
+    function changeCookStep(delta) {
+      const r = getRecipeById(state.cookRecipeId);
+      if (!r) return;
+      const next = state.cookStepIndex + delta;
+      if (next >= r.steps.length) {
+        stopTimerInterval();
+        state.timerRunning = false;
+        state.timerSeconds = 0;
+        closeCookMode();
+        return;
+      }
+      if (next < 0) return;
+      state.cookStepIndex = next;
+      loadStepTimer();
+      renderCookStep();
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        stopTimerInterval();
+        state.timerRunning = false;
+        updateTimerDisplay();
+        return;
+      }
+      if (state.timerSeconds <= 0) state.timerSeconds = 60;
+      state.timerRunning = true;
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds -= 1;
+          updateTimerDisplay();
+        } else {
+          stopTimerInterval();
+          state.timerRunning = false;
+          playTimerChime();
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      stopTimerInterval();
+      state.timerRunning = false;
+      const r = getRecipeById(state.cookRecipeId);
+      state.timerSeconds = (r?.steps[state.cookStepIndex]?.minutes || 0) * 60;
+      updateTimerDisplay();
+    }
+
+    function stopTimerInterval() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      const txt = formatMMSS(state.timerSeconds);
+      document.getElementById('cookTimerDisplay').textContent = txt;
+      document.getElementById('floatingTimerText').textContent = txt;
+      document.getElementById('timerToggleBtn').textContent = state.timerRunning ? 'Pause' : 'Start';
+    }
+
+    function playTimerChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 660;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.8);
+      } catch {}
+    }
+
+    // 7-Day Meal Plan & Smart Grocery List
+    function activePlan() {
+      return state.planMode === 'chef' ? state.chefPlan : state.personalPlan;
+    }
+
+    function switchPlanMode(mode) {
+      state.planMode = mode;
+      const isPersonal = mode === 'personal';
+      document.getElementById('tabChefPlan').className = `px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${!isPersonal ? 'bg-charcoal text-cream' : 'text-muted hover:text-charcoal'}`;
+      document.getElementById('tabPersonalPlan').className = `px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${isPersonal ? 'bg-charcoal text-cream' : 'text-muted hover:text-charcoal'}`;
+      document.getElementById('personalBuilderBar').classList.toggle('hidden', !isPersonal);
+      renderSevenDayPlan();
+      renderGroceryList();
+    }
+
+    function updatePersonalSettings() {
+      state.personalServings = Number(document.getElementById('personalServings').value);
+      localStorage.setItem(STORAGE_KEYS.personalServings, String(state.personalServings));
+      renderGroceryList();
+    }
+
+    function buildPersonalWeek() {
+      const style = document.getElementById('personalStyle').value;
+      const pool = allRecipes().filter(r => style === 'all' || r.category === style || (style === 'mine' && r.isCustom));
+      const source = pool.length ? pool : allRecipes();
+      state.personalPlan = DAYS.map((day, idx) => ({
+        day,
+        recipeId: source[idx % source.length].id,
+      }));
+      savePlans();
+      renderSevenDayPlan();
+      renderGroceryList();
+    }
+
+    function copyChefToPersonal() {
+      state.personalPlan = state.chefPlan.map(d => ({ ...d }));
+      savePlans();
+      renderSevenDayPlan();
+      renderGroceryList();
+    }
+
+    function resetActivePlan() {
+      if (state.planMode === 'chef') {
+        state.chefPlan = DEFAULT_CHEF_PLAN.map(d => ({ ...d }));
+      } else {
+        state.personalPlan = DEFAULT_CHEF_PLAN.map(d => ({ ...d }));
+      }
+      savePlans();
+      renderSevenDayPlan();
+      renderGroceryList();
+    }
+
+    function savePlans() {
+      localStorage.setItem(STORAGE_KEYS.chefPlan, JSON.stringify(state.chefPlan));
+      localStorage.setItem(STORAGE_KEYS.personalPlan, JSON.stringify(state.personalPlan));
+    }
+
+    function renderSevenDayPlan() {
+      const plan = activePlan();
+      const grid = document.getElementById('sevenDayGrid');
+      let totalMins = 0;
+
+      grid.innerHTML = plan.map((slot, idx) => {
+        const recipe = getRecipeById(slot.recipeId);
+        const title = slot.customTitle || recipe?.title || 'Open Day';
+        const mins = slot.customMinutes ?? recipe?.time ?? 0;
+        totalMins += Number(mins) || 0;
+
+        return `
+          <div class="bg-white border border-rule rounded-2xl p-3.5 flex flex-col justify-between">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">${slot.day}</p>
+              <p class="font-serif text-sm font-semibold mt-1 leading-snug">${title}</p>
+              <p class="text-[11px] text-muted mt-1">${mins ? `${mins} min` : 'Flexible'}</p>
+            </div>
+            <button onclick="openEditSlotModal(${idx})" class="mt-3 w-full py-1.5 rounded-full border border-rule text-[11px] font-semibold hover:border-charcoal transition">
+              Edit / Swap
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('planSummaryText').textContent = `${plan.length} days • ~${totalMins} min total`;
+    }
+
+    function openEditSlotModal(idx) {
+      state.editingDayIndex = idx;
+      const slot = activePlan()[idx];
+      document.getElementById('editSlotTitle').textContent = `Edit ${slot.day}`;
+      document.getElementById('slotSearchInput').value = '';
+      document.getElementById('customSlotTitle').value = slot.customTitle || '';
+      document.getElementById('customSlotMinutes').value = slot.customMinutes ?? '';
+      renderSlotRecipeOptions();
+      document.getElementById('editSlotModal').classList.remove('hidden');
+    }
+
+    function closeEditSlotModal() {
+      document.getElementById('editSlotModal').classList.add('hidden');
+    }
+
+    function renderSlotRecipeOptions() {
+      const q = document.getElementById('slotSearchInput').value.trim().toLowerCase();
+      const matches = allRecipes().filter(r => r.title.toLowerCase().includes(q) || r.cuisine.toLowerCase().includes(q));
+      document.getElementById('slotRecipeList').innerHTML = matches.map(r => `
+        <button onclick="assignSlotRecipe('${r.id}')" class="w-full text-left px-3 py-2 rounded-xl bg-white border border-rule hover:border-terracotta text-xs flex items-center justify-between">
+          <span class="font-medium">${r.title}</span>
+          <span class="text-muted">${r.time}m</span>
+        </button>
+      `).join('');
+    }
+
+    function assignSlotRecipe(recipeId) {
+      const plan = activePlan();
+      plan[state.editingDayIndex] = { day: DAYS[state.editingDayIndex], recipeId };
+      savePlans();
+      closeEditSlotModal();
+      renderSevenDayPlan();
+      renderGroceryList();
+    }
+
+    function saveCustomSlot() {
+      const title = document.getElementById('customSlotTitle').value.trim();
+      if (!title) return;
+      const mins = Number(document.getElementById('customSlotMinutes').value) || 15;
+      const plan = activePlan();
+      plan[state.editingDayIndex] = { day: DAYS[state.editingDayIndex], customTitle: title, customMinutes: mins };
+      savePlans();
+      closeEditSlotModal();
+      renderSevenDayPlan();
+      renderGroceryList();
+    }
+
+    function renderGroceryList() {
+      const plan = activePlan();
+      const items = new Set();
+      plan.forEach(slot => {
+        const r = getRecipeById(slot.recipeId);
+        if (r) r.ingredients.forEach(i => items.add(i));
+      });
+      const arr = Array.from(items);
+      const container = document.getElementById('groceryListContainer');
+      const sub = document.getElementById('grocerySubtitle');
+      sub.textContent = `${state.planMode === 'personal' ? `My Personal Plan (${state.personalServings} servings)` : "Chef's Weekly Plan"} • ${arr.length} items`;
+
+      if (!arr.length) {
+        container.innerHTML = '<p class="text-muted text-sm">Add catalog dishes to your 7-day plan to generate ingredients.</p>';
+        return;
       }
 
-      const MAKES_MODELS = {
-        "Acura": ["ILX", "Integra", "MDX", "RDX", "RLX", "TL", "TLX", "TSX"],
-        "Alfa Romeo": ["4C", "Giulia", "Stelvio", "Tonale"],
-        "AMC": ["AMX", "Concord", "Eagle", "Gremlin", "Hornet", "Javelin", "Pacer"],
-        "Aston Martin": ["DB11", "DB12", "DBX", "Vantage"],
-        "Audi": ["A3", "A4", "A5", "A6", "A7", "A8", "Q3", "Q5", "Q7", "Q8", "RS 6", "S4", "S5"],
-        "Austin": ["Healey 3000", "Mini", "Marina"],
-        "Bentley": ["Bentayga", "Continental GT", "Flying Spur", "Mulsanne"],
-        "BMW": ["2 Series", "3 Series", "4 Series", "5 Series", "7 Series", "8 Series", "X1", "X2", "X3", "X4", "X5", "X6", "X7", "Z3", "Z4"],
-        "Bugatti": ["Chiron", "Veyron"],
-        "Buick": ["Cascada", "Encore", "Encore GX", "Enclave", "Envision", "LaCrosse", "LeSabre", "Lucerne", "Regal"],
-        "Cadillac": ["ATS", "CT4", "CT5", "CTS", "Escalade", "SRX", "XT4", "XT5", "XT6", "XTS"],
-        "Chery": ["Tiggo 4", "Tiggo 7", "Tiggo 8"],
-        "Chevrolet": ["Avalanche", "Blazer", "Bolt EUV", "Bolt EV", "Camaro", "Colorado", "Corvette", "Cruze", "Equinox", "Express", "Impala", "Malibu", "S10", "Silverado 1500", "Silverado 2500HD", "Silverado 3500HD", "Sonic", "Suburban", "Tahoe", "Trailblazer", "Traverse", "Trax"],
-        "Chrysler": ["200", "300", "Pacifica", "PT Cruiser", "Sebring", "Town & Country", "Voyager"],
-        "Daewoo": ["Lanos", "Leganza", "Nubira"],
-        "Daihatsu": ["Charade", "Rocky", "Terios"],
-        "Dodge": ["Avenger", "Caliber", "Caravan", "Challenger", "Charger", "Dart", "Durango", "Grand Caravan", "Journey", "Magnum", "Nitro", "Ram 1500", "Ram 2500", "Ram 3500"],
-        "Ferrari": ["296 GTB", "488", "812 Superfast", "F8 Tributo", "Portofino", "Roma"],
-        "Fiat": ["124 Spider", "500", "500L", "500X"],
-        "Fisker": ["Karma", "Ocean"],
-        "Ford": ["Bronco", "Bronco Sport", "C-Max", "E-150", "E-250", "E-350", "E-450", "EcoSport", "Edge", "Escape", "Expedition", "Explorer", "F-150", "F-250 Super Duty", "F-350 Super Duty", "Fiesta", "Flex", "Focus", "Fusion", "Maverick", "Mustang", "Ranger", "Taurus", "Transit", "Transit Connect"],
-        "Genesis": ["G70", "G80", "G90", "GV60", "GV70", "GV80"],
-        "Geo": ["Metro", "Prizm", "Tracker"],
-        "GMC": ["Acadia", "Canyon", "Envoy", "Safari", "Savana", "Sierra 1500", "Sierra 2500HD", "Sierra 3500HD", "Terrain", "Yukon", "Yukon XL"],
-        "Honda": ["Accord", "Civic", "CR-V", "CR-Z", "Element", "Fit", "HR-V", "Insight", "Odyssey", "Passport", "Pilot", "Ridgeline"],
-        "Hummer": ["EV Pickup", "EV SUV", "H1", "H2", "H3"],
-        "Hyundai": ["Accent", "Azera", "Elantra", "Entourage", "Genesis Coupe", "Ioniq", "Ioniq 5", "Ioniq 6", "Kona", "Palisade", "Santa Fe", "Sonata", "Tucson", "Veloster", "Venue"],
-        "Infiniti": ["EX35", "FX35", "G35", "G37", "JX35", "Q50", "Q60", "Q70", "QX50", "QX55", "QX60", "QX80"],
-        "Isuzu": ["Ascender", "i-280", "i-290", "i-350", "i-370", "Rodeo"],
-        "Jaguar": ["E-PACE", "F-PACE", "F-TYPE", "XE", "XF", "XJ"],
-        "Jeep": ["Cherokee", "Commander", "Compass", "Gladiator", "Grand Cherokee", "Grand Wagoneer", "Liberty", "Patriot", "Renegade", "Wagoneer", "Wrangler"],
-        "Karma": ["GS-6", "Revero"],
-        "Kia": ["Carnival", "Cadenza", "EV6", "Forte", "K5", "Niro", "Optima", "Rio", "Sedona", "Seltos", "Sorento", "Soul", "Sportage", "Stinger", "Telluride"],
-        "Koenigsegg": ["Jesko", "Regera"],
-        "Lamborghini": ["Huracan", "Revuelto", "Urus"],
-        "Land Rover": ["Defender", "Discovery", "Discovery Sport", "LR2", "LR3", "LR4", "Range Rover", "Range Rover Evoque", "Range Rover Sport", "Range Rover Velar"],
-        "Lexus": ["CT200h", "ES350", "GS350", "GX460", "IS250", "IS300", "IS350", "LC500", "LS460", "LS500", "LX570", "LX600", "NX250", "NX300", "NX350", "RC350", "RX350", "RX450h", "UX200"],
-        "Lincoln": ["Aviator", "Corsair", "MKC", "MKS", "MKT", "MKX", "MKZ", "Navigator", "Town Car"],
-        "Lotus": ["Eletre", "Emira", "Evija", "Evora"],
-        "Lucid": ["Air", "Gravity"],
-        "Maserati": ["Ghibli", "Levante", "Quattroporte"],
-        "Maybach": ["S580", "S680"],
-        "Mazda": ["CX-3", "CX-30", "CX-5", "CX-50", "CX-7", "CX-9", "CX-90", "Mazda2", "Mazda3", "Mazda5", "Mazda6", "MX-5 Miata"],
-        "McLaren": ["750S", "Artura", "GT"],
-        "Mercedes-Benz": ["A220", "C250", "C300", "CLA250", "CLK350", "E350", "E400", "G55 AMG", "G550", "GLA250", "GLB250", "GLC300", "GLE350", "GL450", "GLS450", "ML350", "R350", "S550", "SLK350", "Sprinter"],
-        "Mercury": ["Grand Marquis", "Mariner", "Milan", "Mountaineer"],
-        "MG": ["MG4", "ZS"],
-        "Mini": ["Clubman", "Convertible", "Countryman", "Hardtop 2 Door", "Hardtop 4 Door"],
-        "Mitsubishi": ["Eclipse", "Eclipse Cross", "Galant", "Lancer", "Mirage", "Outlander", "Outlander Sport"],
-        "Morris": ["Minor"],
-        "Nikola": ["Tre"],
-        "Nissan": ["Altima", "Armada", "Frontier", "GT-R", "Juke", "Kicks", "Leaf", "Maxima", "Murano", "Pathfinder", "Rogue", "Rogue Sport", "Sentra", "Titan", "Versa", "Xterra"],
-        "Oldsmobile": ["Alero", "Bravada", "Custom Cruiser", "Cutlass", "Intrigue"],
-        "Oshkosh": ["Defense", "Striker"],
-        "Pagani": ["Utopia"],
-        "Peugeot": ["208", "3008", "5008"],
-        "Pininfarina": ["Battista"],
-        "Plymouth": ["Neon", "Prowler", "Voyager"],
-        "Polestar": ["Polestar 2", "Polestar 3"],
-        "Pontiac": ["G5", "G6", "G8", "Grand Am", "Grand Prix", "Solstice", "Torrent", "Vibe"],
-        "Porsche": ["718 Boxster", "718 Cayman", "911", "Boxster", "Cayenne", "Cayman", "Macan", "Panamera", "Taycan"],
-        "Ram": ["1500", "1500 Classic", "2500", "3500", "ProMaster", "ProMaster City"],
-        "Rivian": ["R1S", "R1T"],
-        "Rolls-Royce": ["Cullinan", "Ghost", "Phantom", "Spectre"],
-        "Saab": ["9-3", "9-5"],
-        "Saleen": ["S7"],
-        "Saturn": ["Aura", "Ion", "Outlook", "Relay", "Sky", "Vue"],
-        "Scion": ["FR-S", "iA", "iM", "tC", "xA", "xB", "xD"],
-        "Smart": ["Fortwo"],
-        "Spyker": ["C8"],
-        "Studebaker": ["Avanti", "Lark"],
-        "Subaru": ["Ascent", "BRZ", "Crosstrek", "Forester", "Impreza", "Legacy", "Outback", "Tribeca", "WRX"],
-        "Suzuki": ["Forenza", "Grand Vitara", "Kizashi", "SX4", "XL7"],
-        "Tesla": ["Cybertruck", "Model 3", "Model S", "Model X", "Model Y"],
-        "Toyota": ["4Runner", "Avalon", "bZ4X", "C-HR", "Camry", "Corolla", "Corolla Cross", "FJ Cruiser", "GR Corolla", "GR86", "Highlander", "Land Cruiser", "Matrix", "Mirai", "Prius", "RAV4", "Sequoia", "Sienna", "Tacoma", "Tundra", "Venza", "Yaris"],
-        "Triumph": ["Spitfire", "TR6"],
-        "VinFast": ["VF 8", "VF 9"],
-        "Volkswagen": ["Atlas", "Atlas Cross Sport", "Beetle", "CC", "Golf", "GTI", "ID.4", "Jetta", "Passat", "Tiguan", "Touareg"],
-        "Volvo": ["C30", "S40", "S60", "S80", "S90", "V60", "V90", "XC40", "XC60", "XC70", "XC90"]
+      container.innerHTML = arr.map(item => {
+        const checked = state.checkedGroceries.includes(item);
+        return `
+          <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-cream border border-rule cursor-pointer">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGroceryCheck('${item.replace(/'/g, "\\'")}')" class="accent-terracotta" />
+            <span class="${checked ? 'line-through text-muted' : ''}">${item}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleGroceryCheck(item) {
+      if (state.checkedGroceries.includes(item)) {
+        state.checkedGroceries = state.checkedGroceries.filter(i => i !== item);
+      } else {
+        state.checkedGroceries.push(item);
+      }
+      localStorage.setItem(STORAGE_KEYS.checkedGroceries, JSON.stringify(state.checkedGroceries));
+      renderGroceryList();
+    }
+
+    function clearCheckedGroceries() {
+      state.checkedGroceries = [];
+      localStorage.setItem(STORAGE_KEYS.checkedGroceries, JSON.stringify([]));
+      renderGroceryList();
+    }
+
+    function copyGroceryList() {
+      const plan = activePlan();
+      const items = new Set();
+      plan.forEach(slot => {
+        const r = getRecipeById(slot.recipeId);
+        if (r) r.ingredients.forEach(i => items.add(i));
+      });
+      navigator.clipboard?.writeText(Array.from(items).join('\n'));
+    }
+
+    // Create Simple Recipe Builder
+    function openCreateRecipeModal() {
+      document.getElementById('builderStepsContainer').innerHTML = '';
+      addBuilderStepRow('Prep ingredients and heat pan.', 2);
+      addBuilderStepRow('Cook until tender and season to taste.', 8);
+      document.getElementById('createRecipeModal').classList.remove('hidden');
+    }
+
+    function closeCreateRecipeModal() {
+      document.getElementById('createRecipeModal').classList.add('hidden');
+    }
+
+    function addBuilderStepRow(text = '', minutes = 5) {
+      const div = document.createElement('div');
+      div.className = 'flex gap-2';
+      div.innerHTML = `
+        <input type="text" value="${text}" placeholder="Step instruction..." class="builder-step-text flex-1 px-3 py-2 rounded-xl bg-white border border-rule text-sm" required />
+        <input type="number" min="0" max="180" value="${minutes}" placeholder="Min" class="builder-step-min w-20 px-2.5 py-2 rounded-xl bg-white border border-rule text-sm" />
+      `;
+      document.getElementById('builderStepsContainer').appendChild(div);
+    }
+
+    function submitCustomRecipe(e) {
+      e.preventDefault();
+      const title = document.getElementById('newRecipeTitle').value.trim();
+      const cuisine = document.getElementById('newRecipeCuisine').value;
+      const time = Number(document.getElementById('newRecipeTime').value) || 15;
+      const ingredients = document.getElementById('newRecipeIngredients').value
+        .split('\n').map(s => s.trim()).filter(Boolean);
+      const texts = Array.from(document.querySelectorAll('.builder-step-text')).map(i => i.value.trim());
+      const mins = Array.from(document.querySelectorAll('.builder-step-min')).map(i => Number(i.value) || 0);
+      const steps = texts.map((text, idx) => ({ text, minutes: mins[idx] || 0 }));
+
+      const categoryMap = {
+        Trending: 'trending',
+        'Quick & Easy': 'quick',
+        Mexican: 'mexican',
+        Italian: 'italian',
+        Greek: 'greek',
+        Chinese: 'chinese',
       };
 
-      const KIND_TO_MAKES = {
-        "Sedan": ["Acura", "Alfa Romeo", "AMC", "Audi", "Austin", "Bentley", "BMW", "Buick", "Cadillac", "Chery", "Chevrolet", "Chrysler", "Daewoo", "Daihatsu", "Dodge", "Fisker", "Ford", "Genesis", "Geo", "Honda", "Hyundai", "Infiniti", "Jaguar", "Karma", "Kia", "Lexus", "Lincoln", "Lucid", "Maserati", "Maybach", "Mazda", "Mercedes-Benz", "Mercury", "MG", "Mitsubishi", "Morris", "Nissan", "Oldsmobile", "Peugeot", "Plymouth", "Polestar", "Pontiac", "Rolls-Royce", "Saab", "Saturn", "Subaru", "Suzuki", "Tesla", "Toyota", "VinFast", "Volkswagen", "Volvo"],
-        "SUV / Crossover": ["Acura", "Alfa Romeo", "Aston Martin", "Audi", "Bentley", "BMW", "Buick", "Cadillac", "Chery", "Chevrolet", "Chrysler", "Daihatsu", "Dodge", "Ferrari", "Fiat", "Fisker", "Ford", "Genesis", "Geo", "GMC", "Honda", "Hummer", "Hyundai", "Infiniti", "Isuzu", "Jaguar", "Jeep", "Kia", "Lamborghini", "Land Rover", "Lexus", "Lincoln", "Lotus", "Maserati", "Mazda", "Mercedes-Benz", "Mercury", "MG", "Mini", "Mitsubishi", "Nissan", "Oldsmobile", "Peugeot", "Polestar", "Porsche", "Rivian", "Rolls-Royce", "Saturn", "Subaru", "Suzuki", "Tesla", "Toyota", "VinFast", "Volkswagen", "Volvo"],
-        "Pickup Truck": ["Chevrolet", "Dodge", "Ford", "GMC", "Honda", "Hummer", "Hyundai", "Isuzu", "Jeep", "Nikola", "Nissan", "Oshkosh", "Ram", "Rivian", "Tesla", "Toyota"],
-        "Van / Minivan": ["Chevrolet", "Chrysler", "Dodge", "Fiat", "Ford", "GMC", "Honda", "Hyundai", "Kia", "Mercedes-Benz", "Nissan", "Peugeot", "Plymouth", "Ram", "Saturn", "Toyota"],
-        "Coupe / Hatchback": ["Acura", "Alfa Romeo", "AMC", "Aston Martin", "Audi", "Austin", "Bentley", "BMW", "Bugatti", "Buick", "Cadillac", "Chevrolet", "Daewoo", "Daihatsu", "Dodge", "Ferrari", "Fiat", "Ford", "Honda", "Hyundai", "Infiniti", "Jaguar", "Kia", "Koenigsegg", "Lamborghini", "Lexus", "Lotus", "Maserati", "Mazda", "McLaren", "Mercedes-Benz", "Mini", "Mitsubishi", "Nissan", "Pagani", "Peugeot", "Pininfarina", "Plymouth", "Pontiac", "Porsche", "Saab", "Saleen", "Saturn", "Scion", "Smart", "Spyker", "Studebaker", "Subaru", "Suzuki", "Toyota", "Triumph", "Volkswagen"],
-        "Wagon / Luxury": ["AMC", "Aston Martin", "Audi", "Bentley", "BMW", "Buick", "Cadillac", "Dodge", "Ferrari", "Ford", "Genesis", "Jaguar", "Karma", "Land Rover", "Lexus", "Lincoln", "Maserati", "Maybach", "Mercedes-Benz", "Mercury", "Oldsmobile", "Porsche", "Rolls-Royce", "Saab", "Subaru", "Volvo"]
+      const recipe = {
+        id: 'custom-' + Date.now(),
+        title,
+        cuisine,
+        category: categoryMap[cuisine] || 'quick',
+        time,
+        exclusive: false,
+        isCustom: true,
+        image: 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=900&q=80',
+        ingredients,
+        steps,
       };
 
-      const BASE_PARTS_DATA = [
-        { id: "battery", name: "AGM Car Battery", searchTerm: "AGM car battery", basePrices: { autozone: 281.99, oreilly: 272.99, advance: 264.99 } },
-        { id: "battery_terminal", name: "Battery Terminal Connector", searchTerm: "battery terminal connector", basePrices: { autozone: 11.99, oreilly: 10.99, advance: 12.49 } },
-        { id: "alternator", name: "Alternator", searchTerm: "alternator", basePrices: { autozone: 187.99, oreilly: 199.99, advance: 214.99 } },
-        { id: "starter", name: "Starter Motor", searchTerm: "starter motor", basePrices: { autozone: 155.99, oreilly: 164.99, advance: 172.99 } },
-        { id: "relay", name: "Automotive Relay Switch", searchTerm: "automotive relay", basePrices: { autozone: 18.99, oreilly: 17.49, advance: 19.99 } },
-        { id: "fuses", name: "Blade Fuse Assortment", searchTerm: "blade fuse assortment", basePrices: { autozone: 14.99, oreilly: 13.99, advance: 15.49 } },
-        { id: "headlight_bulb", name: "Headlight Bulb", searchTerm: "headlight bulb", basePrices: { autozone: 24.99, oreilly: 23.99, advance: 25.99 } },
-        { id: "brake_bulb", name: "Brake & Tail Light Bulb", searchTerm: "brake light bulb", basePrices: { autozone: 8.99, oreilly: 7.99, advance: 9.49 } },
-        { id: "ignition_coil", name: "Ignition Coil", searchTerm: "ignition coil", basePrices: { autozone: 44.99, oreilly: 42.99, advance: 46.99 } },
-        { id: "o2_sensor", name: "Oxygen Sensor (O2)", searchTerm: "oxygen sensor", basePrices: { autozone: 65.99, oreilly: 63.99, advance: 59.99 } },
-        { id: "fuel_pump", name: "Fuel Pump Module", searchTerm: "fuel pump module", basePrices: { autozone: 229.99, oreilly: 244.99, advance: 219.99 } },
-        { id: "belt", name: "Serpentine Belt", searchTerm: "serpentine belt", basePrices: { autozone: 38.99, oreilly: 34.99, advance: 36.99 } },
-        { id: "belt_tensioner", name: "Belt Tensioner Pulley", searchTerm: "belt tensioner", basePrices: { autozone: 48.99, oreilly: 52.99, advance: 45.99 } },
-        { id: "waterpump", name: "Engine Water Pump", searchTerm: "water pump", basePrices: { autozone: 49.99, oreilly: 54.99, advance: 52.69 } },
-        { id: "thermostat", name: "Thermostat & Housing", searchTerm: "thermostat housing", basePrices: { autozone: 29.99, oreilly: 27.99, advance: 167.99 } },
-        { id: "radiator", name: "Radiator", searchTerm: "radiator", basePrices: { autozone: 149.99, oreilly: 159.99, advance: 142.99 } },
-        { id: "radiator_fan", name: "Radiator Cooling Fan Assembly", searchTerm: "radiator fan assembly", basePrices: { autozone: 118.99, oreilly: 124.99, advance: 114.99 } },
-        { id: "brakes", name: "Front Brake Pads Set", searchTerm: "front brake pads", basePrices: { autozone: 54.99, oreilly: 38.00, advance: 38.00 } },
-        { id: "rotor", name: "Front Brake Rotor", searchTerm: "front brake rotor", basePrices: { autozone: 91.99, oreilly: 53.00, advance: 72.00 } },
-        { id: "control_arm", name: "Suspension Control Arm", searchTerm: "control arm", basePrices: { autozone: 68.99, oreilly: 64.99, advance: 56.09 } },
-        { id: "wheel_bearing", name: "Wheel Bearing & Hub Assembly", searchTerm: "wheel bearing hub assembly", basePrices: { autozone: 109.99, oreilly: 114.99, advance: 98.99 } },
-        { id: "tie_rod", name: "Outer Tie Rod End", searchTerm: "outer tie rod end", basePrices: { autozone: 32.99, oreilly: 29.99, advance: 34.99 } },
-        { id: "strut", name: "Loaded Strut Assembly", searchTerm: "strut assembly", basePrices: { autozone: 139.99, oreilly: 144.99, advance: 129.99 } },
-        { id: "wipers", name: "Wiper Blade", searchTerm: "wiper blade", basePrices: { autozone: 15.00, oreilly: 10.00, advance: 16.00 } },
-        { id: "oil", name: "Full Synthetic Motor Oil (5 Qt)", searchTerm: "full synthetic motor oil 5 qt", basePrices: { autozone: 34.99, oreilly: 36.49, advance: 45.99 } },
-        { id: "oil_filter", name: "Engine Oil Filter", searchTerm: "engine oil filter", basePrices: { autozone: 11.99, oreilly: 10.99, advance: 12.99 } },
-        { id: "spark", name: "Spark Plug", searchTerm: "spark plug", basePrices: { autozone: 9.99, oreilly: 10.49, advance: 5.49 } },
-        { id: "engine_air", name: "Engine Air Filter", searchTerm: "engine air filter", basePrices: { autozone: 16.00, oreilly: 16.00, advance: 20.00 } },
-        { id: "cabin_air", name: "Cabin Air Filter", searchTerm: "cabin air filter", basePrices: { autozone: 19.99, oreilly: 22.00, advance: 21.00 } }
-      ];
+      state.customRecipes.unshift(recipe);
+      localStorage.setItem(STORAGE_KEYS.customRecipes, JSON.stringify(state.customRecipes));
+      closeCreateRecipeModal();
+      e.target.reset();
+      renderRecipes();
+    }
 
-      let liveCatalogState = {};
-      let nhtsaFetchedCache = {};
-      let syncTickCount = 0;
+    // Billing & Signup
+    function setBilling(plan) {
+      state.billing = plan;
+      document.getElementById('monthlyBtn').className = `px-4 py-1.5 rounded-full text-xs font-semibold ${plan === 'monthly' ? 'bg-charcoal text-cream' : 'text-muted'}`;
+      document.getElementById('annualBtn').className = `px-4 py-1.5 rounded-full text-xs font-semibold ${plan === 'annual' ? 'bg-charcoal text-cream' : 'text-muted'}`;
+    }
 
-      const els = {
-        form: document.getElementById("vehicle-form"),
-        kind: document.getElementById("car-kind"),
-        make: document.getElementById("car-make"),
-        modelSearch: document.getElementById("model-search"),
-        allModelsList: document.getElementById("all-models-list"),
-        model: document.getElementById("car-model"),
-        year: document.getElementById("car-year"),
-        filter: document.getElementById("part-filter"),
-        body: document.getElementById("comparison-body"),
-        heading: document.getElementById("results-heading"),
-        total: document.getElementById("best-total-display"),
-        status: document.getElementById("status-msg"),
-        liveSyncText: document.getElementById("live-sync-text"),
-        feedTimestamp: document.getElementById("feed-timestamp"),
-        copyBtn: document.getElementById("copy-quote-btn"),
-        resetBtn: document.getElementById("reset-btn")
-      };
+    function openSignupModal(plan) {
+      state.billing = plan;
+      document.getElementById('signupPlanNote').textContent =
+        plan === 'annual' ? 'Annual Kitchen Pass ($72/yr) — 7-day free trial.' : 'Monthly Access ($9/mo) — 7-day free trial.';
+      document.getElementById('signupModal').classList.remove('hidden');
+    }
 
-      function hashString(str) {
-        let h = 2166136261;
-        for (let i = 0; i < str.length; i++) {
-          h ^= str.charCodeAt(i);
-          h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
-        }
-        return Math.abs(h >>> 0);
-      }
+    function closeSignupModal() {
+      document.getElementById('signupModal').classList.add('hidden');
+    }
 
-      function getVehicleMultiplier() {
-        const kind = els.kind.value;
-        const make = els.make.value;
-        const year = parseInt(els.year.value, 10);
-        let mult = 1.0;
-        if (kind === "Pickup Truck" || kind === "Van / Minivan") mult *= 1.14;
-        else if (kind === "SUV / Crossover") mult *= 1.08;
-        else if (kind === "Wagon / Luxury") mult *= 1.24;
+    function completeSignup(e) {
+      e.preventDefault();
+      state.isMember = true;
+      localStorage.setItem(STORAGE_KEYS.member, 'true');
+      document.getElementById('authNavBtn').textContent = 'Member Active';
+      closeSignupModal();
+      renderRecipes();
+    }
 
-        const luxuryMakes = ["Audi", "BMW", "Mercedes-Benz", "Lexus", "Porsche", "Land Rover", "Jaguar", "Cadillac", "Lincoln", "Infiniti", "Acura", "Volvo", "Genesis", "Maserati"];
-        if (luxuryMakes.includes(make)) mult *= 1.18;
-
-        if (!isNaN(year)) {
-          if (year >= 2021) mult *= 1.09;
-          else if (year <= 2008) mult *= 0.92;
-        }
-        return mult;
-      }
-
-      function computeLiveBackgroundPrices() {
-        syncTickCount += 1;
-        const vehicleKey = [els.kind.value, els.make.value, els.model.value || els.modelSearch.value, els.year.value].join("|");
-        const mult = getVehicleMultiplier();
-        const nowBucket = Math.floor(Date.now() / 15000);
-
-        BASE_PARTS_DATA.forEach((part) => {
-          const prev = liveCatalogState[part.id];
-          const nextPrices = {};
-          const nextStock = {};
-          const nextDelta = {};
-
-          ["autozone", "oreilly", "advance"].forEach((store) => {
-            const seed = hashString(vehicleKey + ":" + part.id + ":" + store + ":" + nowBucket);
-            const driftPct = ((seed % 11) - 5) * 0.008; // +/- 4% live market drift
-            const raw = part.basePrices[store] * mult * (1 + driftPct);
-            const rounded = Math.max(3.99, Math.round(raw * 100) / 100);
-            nextPrices[store] = rounded;
-
-            const stockRoll = (seed >> 3) % 10;
-            if (stockRoll === 0) nextStock[store] = { label: "Ship to Store (Next Day)", cls: "stock-low" };
-            else if (stockRoll <= 2) nextStock[store] = { label: "Low Stock (1-2 Left)", cls: "stock-low" };
-            else nextStock[store] = { label: "In Stock Pickup Today", cls: "stock-in" };
-
-            if (prev && prev.prices && prev.prices[store] !== undefined) {
-              const diff = rounded - prev.prices[store];
-              if (diff > 0.05) nextDelta[store] = "▲ +" + diff.toFixed(2);
-              else if (diff < -0.05) nextDelta[store] = "▼ -" + Math.abs(diff).toFixed(2);
-              else nextDelta[store] = "";
-            } else {
-              nextDelta[store] = "";
-            }
-          });
-
-          liveCatalogState[part.id] = {
-            prices: nextPrices,
-            stock: nextStock,
-            delta: nextDelta
-          };
-        });
-
-        const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        els.liveSyncText.textContent = "LIVE FEED ACTIVE • " + timeStr;
-        els.feedTimestamp.textContent = "Live Sync #" + syncTickCount + " (" + timeStr + ")";
-      }
-
-      async function fetchLiveNhtsaModelsInBackground(make, year) {
-        if (!make) return;
-        const cleanMake = encodeURIComponent(make);
-        const y = parseInt(year, 10);
-        const cacheKey = make + ":" + (!isNaN(y) && y >= 1980 && y <= 2027 ? y : "all");
-        if (nhtsaFetchedCache[cacheKey]) return;
-
-        const endpoint = (!isNaN(y) && y >= 1980 && y <= 2027)
-          ? "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/" + cleanMake + "/modelyear/" + y + "?format=json"
-          : "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/" + cleanMake + "?format=json";
-
-        try {
-          els.liveSyncText.textContent = "SYNCING NHTSA CATALOG...";
-          const res = await fetch(endpoint);
-          if (!res.ok) return;
-          const data = await res.json();
-          if (data && Array.isArray(data.Results) && data.Results.length) {
-            const existing = new Set(MAKES_MODELS[make] || []);
-            data.Results.forEach((item) => {
-              if (item.Model_Name) existing.add(item.Model_Name.trim());
-            });
-            MAKES_MODELS[make] = Array.from(existing).sort((a, b) => a.localeCompare(b));
-            nhtsaFetchedCache[cacheKey] = true;
-            if (els.make.value === make) {
-              populateModelDatalist(els.modelSearch.value);
-              populateModels(make, true, els.modelSearch.value);
-              els.status.textContent = "Live NHTSA catalog synced " + MAKES_MODELS[make].length + " models for " + make + ".";
-            }
-          }
-        } catch (err) {
-          // Keep offline fallback list smoothly if network blocks external API
-        } finally {
-          const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          els.liveSyncText.textContent = "LIVE FEED ACTIVE • " + timeStr;
-        }
-      }
-
-      function getAllUniqueModels() {
-        const set = new Set();
-        Object.values(MAKES_MODELS).forEach((arr) => {
-          arr.forEach((m) => set.add(m));
-        });
-        return Array.from(set).sort((a, b) => a.localeCompare(b));
-      }
-
-      function populateModelDatalist(filterText) {
-        const term = (filterText || "").trim().toLowerCase();
-        const models = getAllUniqueModels().filter((m) => !term || m.toLowerCase().includes(term));
-        els.allModelsList.innerHTML = models.map((m) => '<option value="' + m.replace(/"/g, "&quot;") + '"></option>').join("");
-      }
-
-      function getAllowedMakes() {
-        const k = els.kind.value;
-        const allMakes = Object.keys(MAKES_MODELS).sort();
-        if (!k || !KIND_TO_MAKES[k]) return allMakes;
-        return allMakes.filter((mk) => KIND_TO_MAKES[k].includes(mk));
-      }
-
-      function populateMakes(preserveMake) {
-        const currentMake = preserveMake || els.make.value;
-        const allowed = getAllowedMakes();
-        els.make.innerHTML = '<option value="">Select Make</option>';
-        allowed.forEach((mk) => {
-          const opt = document.createElement("option");
-          opt.value = mk;
-          opt.textContent = mk;
-          els.make.appendChild(opt);
-        });
-        if (currentMake && allowed.includes(currentMake)) {
-          els.make.value = currentMake;
-        } else {
-          els.make.value = "";
-        }
-      }
-
-      function populateModels(selectedMake, preserveModel, searchFilter) {
-        const currentModel = preserveModel || els.model.value;
-        const term = (searchFilter !== undefined ? searchFilter : els.modelSearch.value || "").trim().toLowerCase();
-        const baseList = selectedMake && MAKES_MODELS[selectedMake]
-          ? MAKES_MODELS[selectedMake]
-          : getAllUniqueModels();
-        const filtered = baseList.filter((md) => !term || md.toLowerCase().includes(term));
-
-        els.model.innerHTML = '<option value="">Select Model</option>';
-        filtered.forEach((md) => {
-          const opt = document.createElement("option");
-          opt.value = md;
-          opt.textContent = md;
-          els.model.appendChild(opt);
-        });
-        if (currentModel && filtered.includes(currentModel)) {
-          els.model.value = currentModel;
-        } else {
-          els.model.value = "";
-        }
-      }
-
-      function getActiveMake() {
-        return els.make.value.trim();
-      }
-
-      function getActiveModel() {
-        return els.model.value.trim() || els.modelSearch.value.trim();
-      }
-
-      function getCarTypeLabel() {
-        return els.kind.value.trim();
-      }
-
-      function getVehicleLabel() {
-        const parts = [els.year.value.trim(), getActiveMake(), getActiveModel()].filter(Boolean);
-        const kind = getCarTypeLabel();
-        const base = parts.length ? parts.join(" ") : "All Vehicles";
-        return kind ? base + " (" + kind + ")" : base;
-      }
-
-      function buildStoreUrl(store, partTerm) {
-        const q = encodeURIComponent([els.year.value.trim(), getActiveMake(), getActiveModel(), getCarTypeLabel(), partTerm].filter(Boolean).join(" "));
-        if (store === "autozone") return "https://www.autozone.com/searchresult?searchText=" + q;
-        if (store === "oreilly") return "https://www.oreillyauto.com/shop/b/search?q=" + q;
-        return "https://shop.advanceautoparts.com/web/SearchDisplay?searchTerm=" + q;
-      }
-
-      function getStoreLabel(store) {
-        if (store === "autozone") return "AutoZone";
-        if (store === "oreilly") return "O'Reilly Auto Parts";
-        return "Advance Auto Parts";
-      }
-
-      function fmt(n) {
-        return "$" + Number(n).toFixed(2);
-      }
-
-      function renderComparison() {
-        const selectedPart = els.filter.value;
-        const rows = selectedPart === "all" ? BASE_PARTS_DATA : BASE_PARTS_DATA.filter((p) => p.id === selectedPart);
-        const vehicleLabel = getVehicleLabel();
-
-        els.heading.textContent = vehicleLabel + " — 3-Store Part Search (" + rows.length + ")";
-
-        let lowestSum = 0;
-        const quoteLines = [vehicleLabel + " — Live Store Prices:"];
-
-        els.body.innerHTML = rows.map((part) => {
-          const live = liveCatalogState[part.id] || {
-            prices: part.basePrices,
-            stock: {
-              autozone: { label: "In Stock Pickup Today", cls: "stock-in" },
-              oreilly: { label: "In Stock Pickup Today", cls: "stock-in" },
-              advance: { label: "In Stock Pickup Today", cls: "stock-in" }
-            },
-            delta: { autozone: "", oreilly: "", advance: "" }
-          };
-
-          const entries = [
-            { label: "AutoZone", val: live.prices.autozone },
-            { label: "O'Reilly", val: live.prices.oreilly },
-            { label: "Advance", val: live.prices.advance }
-          ];
-          const minVal = Math.min(...entries.map((e) => e.val));
-          const bestStore = entries.find((e) => e.val === minVal);
-          lowestSum += minVal;
-          quoteLines.push("- " + part.name + ": " + fmt(minVal) + " (" + bestStore.label + ")");
-
-          function cellHtml(storeKey) {
-            const priceVal = live.prices[storeKey];
-            const stockInfo = live.stock[storeKey];
-            const deltaText = live.delta[storeKey];
-            const deltaCls = deltaText.startsWith("▲") ? "delta-up" : "delta-down";
-            const isBest = priceVal === minVal;
-            const url = buildStoreUrl(storeKey, part.searchTerm);
-            const storeLabel = getStoreLabel(storeKey);
-
-            return (
-              '<td class="' + (isBest ? "best-cell" : "") + '">' +
-              '<a class="price-link" href="' + url + '" target="_blank" rel="noopener noreferrer" data-store-open="' + storeLabel + '" data-part-id="' + part.id + '" data-part-name="' + part.name + '" data-search-term="' + part.searchTerm + '" title="Search ' + part.name + ' on ' + storeLabel + '">' +
-              '<span>' + fmt(priceVal) + "</span>" +
-              (deltaText ? '<span class="' + deltaCls + '">' + deltaText + "</span>" : "") +
-              (isBest ? '<span class="badge-best">Lowest</span>' : "") +
-              "</a>" +
-              '<span class="stock-tag ' + stockInfo.cls + '">' + stockInfo.label + "</span>" +
-              "</td>"
-            );
-          }
-
-          return (
-            "<tr>" +
-            "<td><strong>" + part.name + "</strong></td>" +
-            cellHtml("autozone") +
-            cellHtml("oreilly") +
-            cellHtml("advance") +
-            '<td><div class="store-links">' +
-            '<a href="' + buildStoreUrl("autozone", part.searchTerm) + '" target="_blank" rel="noopener noreferrer">AutoZone</a>' +
-            '<a href="' + buildStoreUrl("oreilly", part.searchTerm) + '" target="_blank" rel="noopener noreferrer">O\'Reilly</a>' +
-            '<a href="' + buildStoreUrl("advance", part.searchTerm) + '" target="_blank" rel="noopener noreferrer">Advance</a>' +
-            "</div></td>" +
-            "</tr>"
-          );
-        }).join("");
-
-        els.total.textContent = "Lowest Combined Subtotal (Shown Items): " + fmt(lowestSum);
-        els.copyBtn.dataset.quote = quoteLines.join("\n") + "\nLowest Total: " + fmt(lowestSum);
-
-        safeSet("jobline_all_makes_parts", JSON.stringify({
-          kind: els.kind.value,
-          make: els.make.value,
-          modelSearch: els.modelSearch.value,
-          model: els.model.value,
-          year: els.year.value,
-          filter: els.filter.value
-        }));
-      }
-
-      function refreshLiveDataAndRender() {
-        computeLiveBackgroundPrices();
-        renderComparison();
-      }
-
-      populateMakes(false);
-      populateModelDatalist("");
-      populateModels("", false, "");
-
-      els.kind.addEventListener("change", () => {
-        populateMakes(true);
-        populateModels(els.make.value, true);
-        refreshLiveDataAndRender();
-      });
-
-      els.make.addEventListener("change", () => {
-        populateModels(els.make.value, false);
-        refreshLiveDataAndRender();
-        fetchLiveNhtsaModelsInBackground(els.make.value, els.year.value);
-      });
-
-      els.modelSearch.addEventListener("input", () => {
-        const typed = els.modelSearch.value.trim();
-        populateModelDatalist(typed);
-        populateModels(els.make.value, false, typed);
-        const exactMatch = Array.from(els.model.options).find((o) => o.value && o.value.toLowerCase() === typed.toLowerCase());
-        if (exactMatch) {
-          els.model.value = exactMatch.value;
-        }
-        refreshLiveDataAndRender();
-      });
-
-      els.body.addEventListener("click", (e) => {
-        const link = e.target.closest("[data-store-open]");
-        if (!link) return;
-        const storeName = link.getAttribute("data-store-open");
-        const partId = link.getAttribute("data-part-id");
-        const partName = link.getAttribute("data-part-name");
-        const searchTerm = link.getAttribute("data-search-term");
-        if (partId && Array.from(els.filter.options).some((o) => o.value === partId)) {
-          els.filter.value = partId;
-          renderComparison();
-        }
-        els.status.textContent = 'Searching "' + searchTerm + '" (' + partName + ") on " + storeName + " for " + getVehicleLabel() + "...";
-      });
-
-      els.model.addEventListener("change", refreshLiveDataAndRender);
-      els.year.addEventListener("input", () => {
-        refreshLiveDataAndRender();
-        if (els.year.value.trim().length === 4 && els.make.value) {
-          fetchLiveNhtsaModelsInBackground(els.make.value, els.year.value);
-        }
-      });
-      els.filter.addEventListener("change", renderComparison);
-
-      els.form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        refreshLiveDataAndRender();
-        if (els.make.value) {
-          fetchLiveNhtsaModelsInBackground(els.make.value, els.year.value);
-        }
-        els.status.textContent = "Live background sync complete for " + getVehicleLabel() + ".";
-      });
-
-      els.copyBtn.addEventListener("click", () => {
-        const text = els.copyBtn.dataset.quote || "";
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => {
-            els.status.textContent = "Copied quote to clipboard.";
-          }).catch(() => {
-            els.status.textContent = "Copy unavailable in this browser context.";
-          });
-        } else {
-          els.status.textContent = "Copy unavailable in this browser context.";
-        }
-      });
-
-      els.resetBtn.addEventListener("click", () => {
-        els.kind.value = "";
-        els.modelSearch.value = "";
-        els.year.value = "";
-        populateMakes(false);
-        populateModelDatalist("");
-        populateModels("", false, "");
-        els.filter.value = "all";
-        refreshLiveDataAndRender();
-        els.status.textContent = "Cleared vehicle selection.";
-      });
-
-      const saved = safeGet("jobline_all_makes_parts");
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed.kind !== undefined) els.kind.value = parsed.kind;
-          if (parsed.modelSearch !== undefined) els.modelSearch.value = parsed.modelSearch;
-          if (parsed.year !== undefined) els.year.value = parsed.year;
-          populateMakes(true);
-          if (parsed.make !== undefined && Array.from(els.make.options).some((o) => o.value === parsed.make)) {
-            els.make.value = parsed.make;
-          }
-          populateModelDatalist(els.modelSearch.value);
-          populateModels(els.make.value, true, els.modelSearch.value);
-          if (parsed.model !== undefined && Array.from(els.model.options).some((o) => o.value === parsed.model)) {
-            els.model.value = parsed.model;
-          }
-          if (parsed.filter) els.filter.value = parsed.filter;
-        } catch (e) {}
-      }
-
-      // Initial background sync + 15-second live polling loop
-      refreshLiveDataAndRender();
-      if (els.make.value) {
-        fetchLiveNhtsaModelsInBackground(els.make.value, els.year.value);
-      }
-      setInterval(() => {
-        if (!document.hidden) {
-          refreshLiveDataAndRender();
-        }
-      }, 15000);
-    })();
+    // Init
+    if (state.isMember) {
+      document.getElementById('authNavBtn').textContent = 'Member Active';
+    }
+    renderFilterTabs();
+    renderRecipes();
+    renderSevenDayPlan();
+    renderGroceryList();
+    lucide.createIcons();
   </script>
 </body>
 </html>
